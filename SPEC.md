@@ -1,4 +1,4 @@
-# Simulator spec, in plain English (stages 1–2)
+# Simulator spec, in plain English (stages 1–3)
 
 This file says what the code does, rule by rule, so it can be checked without reading Python.
 Each rule names the function that implements it. Design references are to draft v1.4.
@@ -74,7 +74,26 @@ Each rule names the function that implements it. Design references are to draft 
   but the community did not reach correct consensus.
 - Random graphs are now averaged over 5 draws.
 
+## Hearings and Mutual Responsiveness (stage 3; `siq/inquiry.py`)
+- **Who is owed a hearing:** nobody (pooled, reputation); every partner (standing); partners whose track record is above
+  the median of the agent's partners (earned); a random half of partners, redrawn each round (random control).
+  A claim that agrees with the agent's own lead needs no hearing.
+- **Track record:** the share of a partner's last 10 claims that match what the agent now leads with.
+- **Reputation weighting:** a claim's pseudo-contacts are scaled by the partner's record relative to the average.
+- **Hearing:** a claim is heard once the agent has swept the claimed sector h = 2 times (earlier sweeps count); under
+  bounded attention, reading the partner's data on that sector also counts. While a claim is unheard, the agent's
+  default sweep is the least-tested unheard claimed sector (literal rule; see STAGE3_NOTES.md).
+- **Defeat:** a heard claim is defeated when, on the agent's own data, P(its lead beats the claimed sector) ≥ τ = 0.8;
+  an unheard claim only if that probability is ≥ τ_d = 0.9. A defeated claim reopens if the partner changes its claim
+  or makes it with higher confidence.
+- **Mutual Responsiveness:** agents announce intended sweeps, then finalize one at a time in random order. An agent about
+  to give a hearing on a sector q = 2 or more neighbours are already sweeping moves to another uncrowded unheard claim, or
+  to its own lead. Announcing costs γ = 0.1 of the round's pings.
+- **Mixed reliability:** optionally, some agents have noisier instruments (Water at 0.30).
+- **Open modelling choices** (flags, documented in STAGE3_NOTES.md): `claim_mode` (accumulate / current),
+  `heard_replaces`, `hear_every`, `hear_min_conf`, `defeat_on`, `mr_scope`.
+
 ## Known limits
 - "Correct consensus" needs 90% of agents to agree, so the empty graph almost never counts as correct.
   That is expected: isolated agents don't converge on anything together; stage 2 adds the proper references.
-- Not yet built: hearings (standing, reputation, earned), Mutual Responsiveness, settling, rivals, split evidence.
+- Not yet built: settling, split evidence, complementary reliability, rivals. Stage 3's calibration grid awaits the decisions in STAGE3_NOTES.md.

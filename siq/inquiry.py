@@ -1,0 +1,300 @@
+"""Stage 3: hearings (Directed Openness) and Mutual Responsiveness (v1.5 §4).
+
+Builds on battleship.py (environment, beliefs, claim updates). One episode loop, vectorized over R runs.
+
+Directed Openness levels (`do`):
+  "pooled"      claims count as kappa-weighted pseudo-contacts; no hearing is owed
+  "reputation"  claims weighted by the partner's track record; no hearing
+  "earned"      equal weight; a hearing is owed only to partners whose record is above the median
+  "standing"    equal weight; a hearing is owed to every partner
+  "random"      equal weight; a hearing is owed to a random half of partners, redrawn each round
+                (the matched-volume control for "earned", v1.5 §5)
+
+Mutual Responsiveness (`mr`): announce intended sweeps, then finalize one at a time in random order;
+an agent whose intended sector is already being swept by q or more of its neighbours this round moves to
+its next preferred sector that is not crowded. Announcing costs a fraction gamma of the round's pings.
+"""
+from dataclasses import dataclass, field
+import numpy as np
+from . import battleship as bs
+
+S = bs.S
+
+
+@dataclass
+class IParams(bs.Params):
+    do: str = "pooled"          # pooled | reputation | earned | standing | random
+    mr: bool = False            # Mutual Responsiveness on/off
+    q: int = 2                  # MR crowding quota: neighbours already on a sector before I move off it
+    gamma: float = 0.1          # MR coordination cost: share of a round's pings spent announcing
+    h: int = 2                  # sweeps of a sector needed before a claim about it counts as heard
+    tau: float = 0.8            # defeat a heard claim when P(my lead beats it) >= tau
+    tau_d: float = 0.9          # early defeat of an unheard claim needs P(my lead beats it) >= tau_d
+    window: int = 10            # rounds of claims used for a partner's track record
+    defeat_on: str = "data"     # "data": defeat judged on the agent's own evidence only (echoes of claims can't
+                                #   count as decisive evidence against a claim); "all": on its full beliefs
+    hear_every: int = 1         # 1: hearings take priority every round (design's literal rule); k: at most one round in k
+    hear_min_conf: float = 0.0  # only claims at or above this coarse confidence are owed a hearing (0 = all)
+    check_not_count: bool = False   # standing-type levels: a claim owed a hearing adds no pseudo-contacts until
+                                    #   heard and undefeated (checking replaces counting)
+    claim_mode: str = "accumulate"  # "accumulate": every claim heard adds pseudo-contacts every round (stage 2);
+                                    # "current": only partners' current claims count (belief = data + current claims)
+    heard_replaces: bool = False    # hearing levels: once an agent has checked a partner's claim itself, its own
+                                    #   evidence replaces the claim (the claim stops counting); applies to agreeing
+                                    #   claims too, so scrutiny covers every partner owed it
+    count_once: bool = False        # a partner's claim adds pseudo-contacts only when new (changed lead or
+                                    #   higher confidence), not every round
+    mr_scope: str = "hearings"  # "hearings": MR moves only sweeps that are hearings; "all": any sweep
+    noisy: int = 0              # mixed reliability: this many agents have noisier instruments
+    noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
+
+
+def p_beats(alpha, beta, a_idx, b_idx):
+    """P(rate of sector a > rate of sector b) for each (run, agent), normal approximation to two Betas.
+    a_idx, b_idx: (R, N) sector indices. Returns (R, N)."""
+    m = alpha / (alpha + beta)
+    v = alpha * beta / ((alpha + beta) ** 2 * (alpha + beta + 1))
+    ma = np.take_along_axis(m, a_idx[..., None], 2)[..., 0]
+    mb = np.take_along_axis(m, b_idx[..., None], 2)[..., 0]
+    va = np.take_along_axis(v, a_idx[..., None], 2)[..., 0]
+    vb = np.take_along_axis(v, b_idx[..., None], 2)[..., 0]
+    z = (ma - mb) / np.sqrt(va + vb + 1e-12)
+    return 0.5 * (1 + bs._erf(z / np.sqrt(2)))
+
+
+def p_beats_pairs(alpha, beta, lead, claimed):
+    """P(agent i's lead beats the sector claimed by neighbour j), for every (run, i, j). Returns (R, N, N)."""
+    R, N = lead.shape
+    m = alpha / (alpha + beta)
+    v = alpha * beta / ((alpha + beta) ** 2 * (alpha + beta + 1))
+    rows = np.arange(R)[:, None, None]
+    ii = np.arange(N)[None, :, None]
+    ml = np.take_along_axis(m, lead[..., None], 2)                 # (R, N, 1)
+    vl = np.take_along_axis(v, lead[..., None], 2)
+    cj = np.broadcast_to(claimed[:, None, :], (R, N, N))           # sector claimed by j, seen by i
+    mc = m[rows, ii, cj]
+    vc = v[rows, ii, cj]
+    z = (ml - mc) / np.sqrt(vl + vc + 1e-12)
+    return 0.5 * (1 + bs._erf(z / np.sqrt(2)))
+
+
+def sweep_agents(target, kind, p: IParams, n_eff, water_rate, rng):
+    """Like bs.sweep but with per-agent Water rates and per-agent ping counts n_eff (R, N)."""
+    k = np.take_along_axis(kind, target, axis=1)
+    rate = np.where(k == 2, p.theta_star, np.where(k == 1, p.theta_star - p.eps, water_rate[None, :]))
+    if p.mimic:
+        m = p.theta_star - p.eps
+        burst = rng.beta(m * p.mimic_conc, (1 - m) * p.mimic_conc, size=target.shape)
+        rate = np.where(k == 1, burst, rate)
+    return rng.binomial(n_eff, rate)
+
+
+def run(A, p: IParams, R=1000, seed=0):
+    rng = np.random.default_rng(seed)
+    N = p.N
+    eye = np.eye(N)
+    off = A - eye                                                   # neighbours, not self
+    kind = bs.draw_layout(R, rng)
+    rates = bs.mean_rates(kind, p)
+    prize = np.argmax(kind == 2, axis=1)
+    alpha = rng.uniform(0, p.prior_max, (R, N, S)) + 1e-6
+    beta = rng.uniform(0, p.prior_max, (R, N, S)) + 1e-6
+    alpha_d, beta_d = alpha.copy(), beta.copy()             # evidence from data only (no pseudo-contacts)
+    water_rate = np.full(N, p.theta0)
+    if p.noisy:
+        water_rate[rng.choice(N, p.noisy, replace=False)] = p.noisy_water
+
+    swept = np.zeros((R, N, S))             # how many times agent i has swept sector s (hearings count sweeps)
+    read = np.zeros((R, N, S))              # bounded attention: hearings given by reading a partner's data on s
+    defeated = np.zeros((R, N, N), bool)    # i has defeated j's current claim
+    defeat_conf = np.zeros((R, N, N))       # j's confidence when i defeated it (a rise reopens the claim)
+    prev_claim = np.full((R, N), -1)
+    prev_conf = np.zeros((R, N))
+    hist = np.full((p.window, R, N), -1, dtype=np.int64)   # recent claims, for track records
+
+    regret = np.zeros(R)
+    lead_hist = np.zeros((p.T, R, N), dtype=np.int8)
+    found = np.zeros(R, bool)
+    stats = dict(hearing_sweeps=0.0, early_defeats=0.0, defeats=0.0, moved=0.0, distinct_sectors=0.0)
+    rows = np.arange(R)
+
+    for t in range(p.T):
+        lead = bs.leads_of(alpha, beta, rng)
+        lead_hist[t] = lead
+        pconf = bs.confidence(alpha, beta, lead)
+        conf = bs.coarse(pconf, p.conf_cuts)
+        found |= ((lead == prize[:, None]) & (pconf >= 0.5)).any(axis=1)
+
+        # a changed claim, or a claim made with higher confidence than when it was defeated, is live again
+        newclaim = (lead != prev_claim) | (conf > prev_conf + 1e-9)
+        prev_conf = conf.copy()
+        reopen = (lead != prev_claim)[:, None, :] | (conf[:, None, :] > defeat_conf + 1e-9)
+        defeated &= ~reopen
+        prev_claim = lead.copy()
+
+        # ---- track records: share of j's recent claims that match i's current lead ----
+        valid = hist >= 0
+        match = (hist[:, :, None, :] == lead[None, :, :, None]) & valid[:, :, None, :]   # (W, R, i, j)
+        nvalid = valid.sum(axis=0)[:, None, :]                                            # (R, 1, j)
+        record = np.where(nvalid > 0, match.sum(axis=0) / np.maximum(nvalid, 1), 0.5)     # (R, i, j)
+
+        # ---- who is owed a hearing (Directed Openness level) ----
+        if p.do in ("pooled", "reputation"):
+            owed = np.zeros((R, N, N), bool)
+        elif p.do == "standing":
+            owed = np.broadcast_to(off > 0, (R, N, N)).copy()
+        elif p.do == "earned":
+            rec_masked = np.where(off[None] > 0, record, np.nan)
+            med = np.nanmedian(rec_masked, axis=2, keepdims=True)
+            owed = (off[None] > 0) & (record > med)
+        elif p.do == "random":
+            owed = (off[None] > 0) & (rng.random((R, N, N)) < 0.5)
+        else:
+            raise ValueError(p.do)
+        scrutinized = owed.copy()                                # partners whose claims this level scrutinizes
+        owed &= (lead[:, None, :] != lead[:, :, None])           # agreeing with my lead needs no hearing
+        owed &= ~defeated
+        owed &= (conf[:, None, :] >= p.hear_min_conf - 1e-9)
+
+        # early defeat of unheard claims on decisive evidence; defeat of heard claims above tau
+        if p.defeat_on == "data":
+            pb = p_beats_pairs(alpha_d, beta_d, lead, lead)
+        else:
+            pb = p_beats_pairs(alpha, beta, lead, lead)              # P(my lead beats j's claim), (R, i, j)
+        heard_units = swept + read
+        claim_heard = np.take_along_axis(heard_units, np.broadcast_to(lead[:, None, :], (R, N, N)), 2) >= p.h
+        kill = owed & ((claim_heard & (pb >= p.tau)) | (~claim_heard & (pb >= p.tau_d)))
+        stats["early_defeats"] += (kill & ~claim_heard).sum() / R
+        stats["defeats"] += (kill & claim_heard).sum() / R
+        defeated |= kill
+        defeat_conf = np.where(kill, conf[:, None, :], defeat_conf)
+        owed &= ~kill
+
+        # unheard live sectors for each agent
+        live_unheard = np.zeros((R, N, S), bool)
+        oh = np.zeros((R, N, N, S), bool)
+        np.put_along_axis(oh, np.broadcast_to(lead[:, None, :, None], (R, N, N, 1)), True, axis=3)
+        live_unheard = (oh & owed[..., None]).any(axis=2) & (heard_units < p.h)
+
+        # ---- preferences: unheard live sectors first (least tested first), then lead, then by posterior mean ----
+        mean = alpha / (alpha + beta)
+        pref = mean.copy()
+        np.put_along_axis(pref, lead[..., None], 2.0, axis=2)
+        if t % p.hear_every == 0:
+            pref = np.where(live_unheard, 10.0 - swept * 0.01, pref)
+        intent = np.argmax(pref + rng.random(pref.shape) * 1e-9, axis=2)
+
+        # ---- Mutual Responsiveness: finalize one at a time, moving off crowded sectors ----
+        target = intent.copy()
+        if p.mr:
+            order = np.argsort(rng.random((R, N)), axis=1)
+            fin = np.full((R, N), -1)
+            for k in range(N):
+                a = order[:, k]                                              # (R,)
+                nb = off[a]                                                  # (R, N) neighbours of a
+                fin_oh = np.zeros((R, N, S))
+                ok = fin >= 0
+                np.put_along_axis(fin_oh, np.where(ok, fin, 0)[..., None], 1.0, axis=2)
+                fin_oh *= ok[..., None]
+                crowd = np.einsum("rj,rjs->rs", nb, fin_oh)                  # neighbours already on each sector
+                pa = pref[rows, a]                                           # (R, S)
+                if p.mr_scope == "hearings":
+                    # candidates: unheard live sectors and the agent's own lead; never an arbitrary sector
+                    cand = live_unheard[rows, a].copy()
+                    cand[rows, lead[rows, a]] = True
+                    pa = np.where(cand, pa, -50.0)
+                choice = np.argmax(pa - 100.0 * (crowd >= p.q) + rng.random(pa.shape) * 1e-9, axis=1)
+                all_crowded = ((crowd >= p.q) | (pa <= -50.0)).all(axis=1)
+                choice = np.where(all_crowded, intent[rows, a], choice)
+                if p.mr_scope == "hearings":
+                    is_hearing = live_unheard[rows, a, intent[rows, a]]
+                    choice = np.where(is_hearing, choice, intent[rows, a])  # own-lead sweeps never move
+                stats["moved"] += (choice != intent[rows, a]).sum() / R
+                fin[rows, a] = choice
+            target = fin
+
+        # ---- sweep; Mutual Responsiveness costs gamma of the round's pings ----
+        if p.mr and p.gamma > 0:
+            ne = p.n * (1 - p.gamma)
+            n_eff = np.floor(ne) + (rng.random((R, N)) < (ne - np.floor(ne)))
+            n_eff = n_eff.astype(int)
+        else:
+            n_eff = np.full((R, N), p.n)
+        c = sweep_agents(target, kind, p, n_eff, water_rate, rng)
+        tt = np.zeros((R, S)); np.put_along_axis(tt, target, 1.0, axis=1)
+        stats["distinct_sectors"] += tt.sum() * N / R          # divided by N*T below -> per round
+        regret += (p.theta_star - np.take_along_axis(rates, target, axis=1)).sum(axis=1)
+        stats["hearing_sweeps"] += np.take_along_axis(live_unheard, target[..., None], 2).sum() / R
+        np.put_along_axis(swept, target[..., None], np.take_along_axis(swept, target[..., None], 2) + 1, axis=2)
+
+        # ---- learning: own data always; neighbours by information regime ----
+        onehot_t = np.zeros((R, N, S))
+        np.put_along_axis(onehot_t, target[..., None], 1.0, axis=2)
+        if p.regime == "data":
+            W_data = np.broadcast_to(A, (R, N, N))
+            W_claim = np.zeros((R, N, N))
+        elif p.regime == "claims":
+            W_data = np.broadcast_to(eye, (R, N, N))
+            W_claim = np.broadcast_to(off, (R, N, N))
+        elif p.regime == "bounded":
+            # attention goes to partners whose claims are owed a hearing and unheard (standing/earned/random),
+            # to the best records (reputation), or at random (pooled)
+            if p.do == "reputation":
+                score = record + rng.random((R, N, N)) * 1e-6
+            elif p.do == "pooled":
+                score = rng.random((R, N, N))
+            else:
+                unheard_claim = owed & ~claim_heard
+                score = unheard_claim * 1.0 + rng.random((R, N, N)) * 0.5
+            score = np.where(off[None] > 0, score, -1e9)
+            rank = np.argsort(-score, axis=2)
+            M = np.zeros((R, N, N))
+            for kk in range(p.b):
+                np.put_along_axis(M, rank[:, :, kk:kk + 1], 1.0, axis=2)
+            M *= off[None]
+            # reading j's data on the sector j swept counts toward hearing j's claim if j swept its claim
+            hit_claim = (target == lead)                                       # j swept what it claims
+            gives = M * hit_claim[:, None, :]
+            np.add.at(read, (np.repeat(rows, N * N), np.tile(np.repeat(np.arange(N), N), R),
+                             np.broadcast_to(target[:, None, :], (R, N, N)).reshape(-1)),
+                      gives.reshape(-1))
+            W_data = M + eye[None]
+            W_claim = off[None] - M
+        else:
+            raise ValueError(p.regime)
+        dA = np.einsum("rij,rjs->ris", W_data, onehot_t * c[..., None])
+        dB = np.einsum("rij,rjs->ris", W_data, onehot_t * (n_eff - c)[..., None])
+        alpha += dA; beta += dB; alpha_d += dA; beta_d += dB
+
+        # claims: equal weight, or reputation-weighted
+        w = W_claim * 1.0
+        if p.check_not_count:
+            pending = owed & ~claim_heard                     # owed a hearing and not yet heard: not counted
+            w = w * ~pending
+        if p.heard_replaces:
+            w = w * ~(scrutinized & claim_heard)
+        if p.count_once:
+            w = w * newclaim[:, None, :]
+        if p.do == "reputation":
+            rr = np.where(off[None] > 0, record, 0.0)
+            mean_rec = rr.sum(axis=2, keepdims=True) / np.maximum(off.sum(axis=1)[None, :, None], 1)
+            w = w * np.where(mean_rec > 0, rr / np.maximum(mean_rec, 1e-9), 1.0)
+        onehot_l = np.zeros((R, N, S))
+        np.put_along_axis(onehot_l, lead[..., None], 1.0, axis=2)
+        pseudo = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * conf[..., None])
+        if p.claim_mode == "current":
+            alpha = alpha_d + pseudo
+            beta = beta_d.copy()
+        else:
+            alpha += pseudo
+
+        hist = np.roll(hist, 1, axis=0)
+        hist[0] = lead
+
+    final_lead = bs.leads_of(alpha, beta, rng)
+    out = bs.summarize(lead_hist, final_lead, kind, prize, regret, p)
+    out["lost_discovery"] = found & ~out["correct"]
+    out["stats"] = {k: v / (N * p.T) for k, v in stats.items()}    # per agent-round
+    out["share_prize_by_round"] = (lead_hist == prize[None, :, None]).mean(axis=(1, 2))
+    out["share_decoy_by_round"] = np.take_along_axis(kind[None, :, :].repeat(p.T, 0), lead_hist.astype(int), 2).__eq__(1).mean(axis=(1, 2))
+    return out
