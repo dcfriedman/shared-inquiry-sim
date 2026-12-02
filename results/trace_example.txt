@@ -1,0 +1,27 @@
+Layout: Prize in H, Decoys in E and I; the rest is open water.
+Network: cycle, so agent 0's neighbours are 14 and 1. We follow agents 14, 0 and 1.
+
+Round 1
+  agent 14: lead I (posterior mean 0.78); sweeps I, gets 1/10 contacts
+  agent  0: lead E (posterior mean 0.81); sweeps E, gets 5/10 contacts
+  agent  1: lead H (posterior mean 0.98); sweeps H, gets 7/10 contacts
+  agent 0 updates on its own and neighbours' sweeps: E +5 contacts/+5 misses, H +7 contacts/+3 misses, I +1 contacts/+9 misses
+
+Round 2
+  agent 14: lead A (posterior mean 0.76); sweeps A, gets 0/10 contacts
+  agent  0: lead A (posterior mean 0.73); sweeps A, gets 0/10 contacts
+  agent  1: lead C (posterior mean 0.92); sweeps C, gets 1/10 contacts
+  agent 0 updates on its own and neighbours' sweeps: A +0 contacts/+20 misses, C +1 contacts/+9 misses
+
+Round 3
+  agent 14: lead G (posterior mean 0.55); sweeps G, gets 2/10 contacts
+  agent  0: lead G (posterior mean 0.63); sweeps G, gets 1/10 contacts
+  agent  1: lead D (posterior mean 0.86); sweeps D, gets 0/10 contacts
+  agent 0 updates on its own and neighbours' sweeps: D +0 contacts/+10 misses, G +3 contacts/+17 misses
+
+Round 4
+  agent 14: lead H (posterior mean 0.50); sweeps H, gets 5/10 contacts
+  agent  0: lead E (posterior mean 0.60); sweeps E, gets 4/10 contacts
+  agent  1: lead H (posterior mean 0.57); sweeps H, gets 5/10 contacts
+  agent 0 updates on its own and neighbours' sweeps: E +4 contacts/+6 misses, H +9 contacts/+10 misses
+
