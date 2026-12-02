@@ -4,8 +4,8 @@ from siq import graphs, battleship as bs, inquiry as iq
 
 
 def test_pooled_matches_stage2_floor():
-    # With no hearings and no MR, the stage 3 loop reproduces stage 2's claim-sharing results (within noise).
-    a = iq.run(graphs.complete(), iq.IParams(eps=0.1, n=5, T=60, regime="claims", kappa=2.0), R=1500, seed=4)
+    # With no hearings, no MR and stage 2's claim rule (accumulate), the stage 3 loop reproduces stage 2's claim-sharing results (within noise).
+    a = iq.run(graphs.complete(), iq.IParams(eps=0.1, n=5, T=60, regime="claims", kappa=2.0, claim_mode="accumulate"), R=1500, seed=4)
     b = bs.run(graphs.complete(), bs.Params(eps=0.1, n=5, T=60, regime="claims", kappa=2.0), R=1500, seed=4)
     assert abs(a["decoy_lock"].mean() - b["decoy_lock"].mean()) < 0.05
     assert abs(a["team_correct"].mean() - b["team_correct"].mean()) < 0.05

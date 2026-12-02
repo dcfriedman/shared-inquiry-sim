@@ -82,7 +82,7 @@ Each rule names the function that implements it. Design references are to draft 
 - **Reputation weighting:** a claim's pseudo-contacts are scaled by the partner's record relative to the average.
 - **Hearing:** a claim is heard once the agent has swept the claimed sector h = 2 times (earlier sweeps count); under
   bounded attention, reading the partner's data on that sector also counts. While a claim is unheard, the agent's
-  default sweep is the least-tested unheard claimed sector (literal rule; see STAGE3_NOTES.md).
+  default sweep, on hearing rounds, is the least-tested unheard claimed sector.
 - **Defeat:** a heard claim is defeated when, on the agent's own data, P(its lead beats the claimed sector) ≥ τ = 0.8;
   an unheard claim only if that probability is ≥ τ_d = 0.9. A defeated claim reopens if the partner changes its claim
   or makes it with higher confidence.
@@ -90,10 +90,14 @@ Each rule names the function that implements it. Design references are to draft 
   to give a hearing on a sector q = 2 or more neighbours are already sweeping moves to another uncrowded unheard claim, or
   to its own lead. Announcing costs γ = 0.1 of the round's pings.
 - **Mixed reliability:** optionally, some agents have noisier instruments (Water at 0.30).
-- **Open modelling choices** (flags, documented in STAGE3_NOTES.md): `claim_mode` (accumulate / current),
-  `heard_replaces`, `hear_every`, `hear_min_conf`, `defeat_on`, `mr_scope`.
+- **Claims over time (decided):** claims accumulate as pseudo-contacts but decay by δ = 0.9 a round; κ = 2.
+- **After a hearing (decided):** the agent's own check replaces the claim; if its own data now favour the claimed sector,
+  the claim keeps ω = 0.5 of its normal weight (a verified bonus).
+- **Hearing order (decided):** hearings take priority at most every other round, alternating with tests of the agent's lead.
+- Other flags kept for robustness checks: `claim_mode` (accumulate / current / decay), `heard_replaces`, `omega`,
+  `hear_every`, `hear_min_conf`, `defeat_on`, `mr_scope`. See STAGE3_NOTES.md for the exploration behind the decisions.
 
 ## Known limits
 - "Correct consensus" needs 90% of agents to agree, so the empty graph almost never counts as correct.
   That is expected: isolated agents don't converge on anything together; stage 2 adds the proper references.
-- Not yet built: settling, split evidence, complementary reliability, rivals. Stage 3's calibration grid awaits the decisions in STAGE3_NOTES.md.
+- Not yet built: settling, split evidence, complementary reliability, rivals. Hearing volumes are not yet matched between levels (see STAGE3_RESULTS.md).

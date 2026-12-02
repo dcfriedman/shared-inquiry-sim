@@ -33,15 +33,19 @@ class IParams(bs.Params):
     window: int = 10            # rounds of claims used for a partner's track record
     defeat_on: str = "data"     # "data": defeat judged on the agent's own evidence only (echoes of claims can't
                                 #   count as decisive evidence against a claim); "all": on its full beliefs
-    hear_every: int = 1         # 1: hearings take priority every round (design's literal rule); k: at most one round in k
+    hear_every: int = 2         # hearings at most one round in k; 2 = alternate with own-lead tests (DECIDED 2 Dec 2026)
     hear_min_conf: float = 0.0  # only claims at or above this coarse confidence are owed a hearing (0 = all)
     check_not_count: bool = False   # standing-type levels: a claim owed a hearing adds no pseudo-contacts until
                                     #   heard and undefeated (checking replaces counting)
-    claim_mode: str = "accumulate"  # "accumulate": every claim heard adds pseudo-contacts every round (stage 2);
-                                    # "current": only partners' current claims count (belief = data + current claims)
-    heard_replaces: bool = False    # hearing levels: once an agent has checked a partner's claim itself, its own
+    claim_mode: str = "decay"       # "accumulate": every claim adds pseudo-contacts every round, without bound (stage 2);
+                                    # "current": only partners' current claims count (belief = data + current claims);
+                                    # "decay": claims accumulate but decay by delta each round (DECIDED 2 Dec 2026)
+    delta: float = 0.8              # decay per round under claim_mode="decay"
+    heard_replaces: bool = True     # DECIDED 2 Dec 2026 (default on)    # hearing levels: once an agent has checked a partner's claim itself, its own
                                     #   evidence replaces the claim (the claim stops counting); applies to agreeing
                                     #   claims too, so scrutiny covers every partner owed it
+    omega: float = 0.5              # verified bonus: a heard claim the agent's own data concur with keeps omega of a
+                                    #   claim's normal weight (DECIDED 2 Dec 2026: concurrence adds some weight)
     count_once: bool = False        # a partner's claim adds pseudo-contacts only when new (changed lead or
                                     #   higher confidence), not every round
     mr_scope: str = "hearings"  # "hearings": MR moves only sweeps that are hearings; "all": any sweep
@@ -100,6 +104,7 @@ def run(A, p: IParams, R=1000, seed=0):
     alpha = rng.uniform(0, p.prior_max, (R, N, S)) + 1e-6
     beta = rng.uniform(0, p.prior_max, (R, N, S)) + 1e-6
     alpha_d, beta_d = alpha.copy(), beta.copy()             # evidence from data only (no pseudo-contacts)
+    pseudo_acc = np.zeros((R, N, S))                        # accumulated, decaying pseudo-contacts from claims
     water_rate = np.full(N, p.theta0)
     if p.noisy:
         water_rate[rng.choice(N, p.noisy, replace=False)] = p.noisy_water
@@ -272,7 +277,10 @@ def run(A, p: IParams, R=1000, seed=0):
             pending = owed & ~claim_heard                     # owed a hearing and not yet heard: not counted
             w = w * ~pending
         if p.heard_replaces:
-            w = w * ~(scrutinized & claim_heard)
+            checked = scrutinized & claim_heard
+            own_lead_d = np.argmax(alpha_d / (alpha_d + beta_d), axis=2)          # what i's own data favour
+            concur = own_lead_d[:, :, None] == lead[:, None, :]                   # ... is j's claimed sector
+            w = w * ~checked + p.omega * w * (checked & concur)
         if p.count_once:
             w = w * newclaim[:, None, :]
         if p.do == "reputation":
@@ -284,6 +292,10 @@ def run(A, p: IParams, R=1000, seed=0):
         pseudo = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * conf[..., None])
         if p.claim_mode == "current":
             alpha = alpha_d + pseudo
+            beta = beta_d.copy()
+        elif p.claim_mode == "decay":
+            pseudo_acc = p.delta * pseudo_acc + pseudo
+            alpha = alpha_d + pseudo_acc
             beta = beta_d.copy()
         else:
             alpha += pseudo
