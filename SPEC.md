@@ -103,6 +103,20 @@ Each rule names the function that implements it. Design references are to draft 
 - Other flags kept for robustness checks: `claim_mode` (accumulate / current / decay), `heard_replaces`, `omega`,
   `hear_every`, `hear_min_conf`, `defeat_on`, `mr_scope`. See STAGE3_NOTES.md for the exploration behind the decisions.
 
+## Rivals (stage 5; `do=` in `siq/inquiry.py`)
+- **thompson:** sweep the sector with the highest draw from Beta(α/T, β/T) (T tuned). Claims pooled.
+- **egreedy:** sweep the lead, except with chance ε a random other sector (ε tuned). Claims pooled.
+- **sophisticated:** like pooling, but a sector claimed by several partners counts once, at the highest confidence among them
+  (weight multiplier tuned): agreeing claims are treated as possible echoes.
+- **credit:** sweep the sector maximizing credence / (1 + neighbours seen on it last round)^c (c tuned). Claims pooled.
+- **scheduler:** an authority sees every agent's lead and confidence and assigns each agent a sector, in proportion to the
+  confidence-weighted tally, with a share x spread uniformly (x tuned). Costs γ like an announcement round.
+- **review:** a new claim gets one random neighbour as referee, who owes it a hearing; the claim circulates (counts for others)
+  only once the referee hears it and does not defeat it, or already leads with it.
+- **institution:** scheduler plus review; review duties take precedence over assignments.
+- **Tuning parity:** `scripts/stage5_tune.py` tunes every protocol, standing included (h, ω), by the same grid search on
+  calibration seeds.
+
 ## Known limits
 - "Correct consensus" needs 90% of agents to agree, so the empty graph almost never counts as correct.
   That is expected: isolated agents don't converge on anything together; stage 2 adds the proper references.

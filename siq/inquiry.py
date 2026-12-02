@@ -23,7 +23,8 @@ S = bs.S
 
 @dataclass
 class IParams(bs.Params):
-    do: str = "pooled"          # pooled | reputation | earned | standing | random | explore
+    do: str = "pooled"          # pooled | reputation | earned | standing | random | explore |
+                                # rivals (stage 5): thompson | egreedy | sophisticated | credit | scheduler | review | institution
     mr: bool = False            # Mutual Responsiveness on/off
     q: int = 2                  # MR crowding quota: neighbours already on a sector before I move off it
     gamma: float = 0.1          # MR coordination cost: share of a round's pings spent announcing
@@ -55,6 +56,12 @@ class IParams(bs.Params):
     share_verdicts: bool = True # MR: a neighbour's completed hearing of a sector counts rho hearing units for me
     rho: float = 0.5
     mr_divide_data: bool = True # MR under free data sharing: divide plausible sectors (any sweep may move)
+    # ---- stage 5 rival parameters (each tuned to its best, v1.5 §5) ----
+    ts_temp: float = 1.0        # Thompson sampling: draw from Beta(alpha/temp, beta/temp); temp > 1 explores more
+    eps_greedy: float = 0.05    # epsilon-greedy: chance each round of a random off-lead sweep
+    soph_k: float = 1.0         # sophisticated updater: agreeing claims count once, with this weight multiplier
+    credit_c: float = 1.0       # credit incentive: payoff = credence / (1 + neighbours on that sector last round)^c
+    sched_x: float = 0.1        # scheduler: share of assignments spread uniformly (exploration)
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
 
@@ -121,6 +128,9 @@ def run(A, p: IParams, R=1000, seed=0):
     defeat_conf = np.zeros((R, N, N))       # j's confidence when i defeated it (a rise reopens the claim)
     prev_claim = np.full((R, N), -1)
     prev_conf = np.zeros((R, N))
+    rev_claim = np.full((R, N), -1); referee = np.zeros((R, N), dtype=int)
+    approved = np.zeros((R, N), bool); rejected = np.zeros((R, N), bool)
+    target_prev = np.full((R, N), -1)
     hist = np.full((p.window, R, N), -1, dtype=np.int64)   # recent claims, for track records
 
     regret = np.zeros(R)
@@ -160,8 +170,19 @@ def run(A, p: IParams, R=1000, seed=0):
             owed = (off[None] > 0) & (record > med)
         elif p.do == "random":
             owed = (off[None] > 0) & (rng.random((R, N, N)) < p.random_frac)
-        elif p.do == "explore":
+        elif p.do in ("explore", "thompson", "egreedy", "sophisticated", "credit", "scheduler"):
             owed = np.zeros((R, N, N), bool)
+        elif p.do in ("review", "institution"):
+            # assigned review: a new claim gets one randomly chosen neighbour as referee, who owes it a hearing
+            fresh = (lead != rev_claim)
+            pick = np.argmax(np.where(off[None] > 0, rng.random((R, N, N)), -1.0), axis=1)   # (R, j): referee of j
+            referee = np.where(fresh, pick, referee)
+            approved = np.where(fresh, False, approved)
+            rejected = np.where(fresh, False, rejected)
+            rev_claim = lead.copy()
+            owed = np.zeros((R, N, N), bool)
+            owed[rows[:, None], referee, np.arange(N)[None, :]] = True
+            owed &= ~(approved | rejected)[:, None, :]
         else:
             raise ValueError(p.do)
         scrutinized = owed.copy()                                # partners whose claims this level scrutinizes
@@ -183,6 +204,14 @@ def run(A, p: IParams, R=1000, seed=0):
         stats["early_defeats"] += (kill & ~claim_heard).sum() / R
         stats["defeats"] += (kill & claim_heard).sum() / R
         defeated |= kill
+        if p.do in ("review", "institution"):
+            ref_oh = np.zeros((R, N, N), bool)
+            ref_oh[rows[:, None], referee, np.arange(N)[None, :]] = True            # [r, referee, j]
+            agree_now = (lead[rows[:, None], referee] == lead)                      # referee already leads it
+            heard_by_ref = (claim_heard & ref_oh).any(axis=1)
+            killed_by_ref = (kill & ref_oh).any(axis=1)
+            approved |= agree_now | (heard_by_ref & ~killed_by_ref & ~rejected)
+            rejected |= killed_by_ref & ~approved
         defeat_conf = np.where(kill, conf[:, None, :], defeat_conf)
         owed &= ~kill
 
@@ -199,6 +228,35 @@ def run(A, p: IParams, R=1000, seed=0):
         if t % p.hear_every == 0:
             pref = np.where(live_unheard, 10.0 - swept * 0.01, pref)
         intent = np.argmax(pref + rng.random(pref.shape) * 1e-9, axis=2)
+        if p.do == "thompson":
+            draw = rng.beta(alpha / p.ts_temp, beta / p.ts_temp)
+            intent = np.argmax(draw, axis=2)
+        elif p.do == "egreedy":
+            go = rng.random((R, N)) < p.eps_greedy
+            alt = (lead + 1 + rng.integers(0, S - 1, (R, N))) % S
+            intent = np.where(go, alt, intent)
+        elif p.do == "credit":
+            seen = np.zeros((R, N, S))
+            if t > 0:
+                oh_prev = np.zeros((R, N, S)); np.put_along_axis(oh_prev, target_prev[..., None], 1.0, axis=2)
+                seen = np.einsum("ij,rjs->ris", off, oh_prev)                     # neighbours on s last round
+            intent = np.argmax(mean / (1 + seen) ** p.credit_c + rng.random(mean.shape) * 1e-9, axis=2)
+        elif p.do in ("scheduler", "institution"):
+            # the authority sees every agent's lead and confidence and assigns sweeps in proportion to the tally,
+            # with a share sched_x spread uniformly over all sectors
+            tally = np.zeros((R, S)); np.put_along_axis(tally, lead, 0.0, axis=1)
+            for s_ in range(S):
+                tally[:, s_] = ((lead == s_) * conf).sum(axis=1)
+            prob = (1 - p.sched_x) * tally / tally.sum(axis=1, keepdims=True) + p.sched_x / S
+            cum = np.cumsum(prob, axis=1)
+            u = rng.random((R, N))
+            assign = (u[..., None] > cum[:, None, :]).sum(axis=2).clip(0, S - 1)
+            if p.do == "institution":
+                # referees' review duties take precedence over assignments
+                duty = live_unheard.any(axis=2)
+                intent = np.where(duty, intent, assign)
+            else:
+                intent = assign
         if p.do == "explore" and t % p.hear_every == 0 and p.explore_rate > 0:
             go = rng.random((R, N)) < p.explore_rate
             alt = (lead + 1 + rng.integers(0, S - 1, (R, N))) % S                # uniform over the other 8 sectors
@@ -240,7 +298,7 @@ def run(A, p: IParams, R=1000, seed=0):
             target = fin
 
         # ---- sweep; Mutual Responsiveness costs gamma of the round's pings ----
-        if p.mr and p.gamma > 0:
+        if (p.mr or p.do in ("scheduler", "institution")) and p.gamma > 0:
             ne = p.n * (1 - p.gamma)
             n_eff = np.floor(ne) + (rng.random((R, N)) < (ne - np.floor(ne)))
             n_eff = n_eff.astype(int)
@@ -250,6 +308,7 @@ def run(A, p: IParams, R=1000, seed=0):
         tt = np.zeros((R, S)); np.put_along_axis(tt, target, 1.0, axis=1)
         stats["distinct_sectors"] += tt.sum() * N / R          # divided by N*T below -> per round
         regret += (p.theta_star - np.take_along_axis(rates, target, axis=1)).sum(axis=1)
+        target_prev = target.copy()
         stats["hearing_sweeps"] += np.take_along_axis(live_unheard, target[..., None], 2).sum() / R
         np.put_along_axis(swept, target[..., None], np.take_along_axis(swept, target[..., None], 2) + 1, axis=2)
 
@@ -304,13 +363,21 @@ def run(A, p: IParams, R=1000, seed=0):
             w = w * ~checked + p.omega * w * (checked & concur)
         if p.count_once:
             w = w * newclaim[:, None, :]
+        if p.do in ("review", "institution"):
+            w = w * approved[:, None, :]                       # a claim circulates only once its referee approves
         if p.do == "reputation":
             rr = np.where(off[None] > 0, record, 0.0)
             mean_rec = rr.sum(axis=2, keepdims=True) / np.maximum(off.sum(axis=1)[None, :, None], 1)
             w = w * np.where(mean_rec > 0, rr / np.maximum(mean_rec, 1e-9), 1.0)
         onehot_l = np.zeros((R, N, S))
         np.put_along_axis(onehot_l, lead[..., None], 1.0, axis=2)
-        pseudo = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * conf[..., None])
+        if p.do == "sophisticated":
+            # agreeing claims may be echoes of one another, so a sector claimed by several partners counts once,
+            # at the highest confidence among them
+            contrib = w[..., None] * (onehot_l * conf[..., None])[:, None, :, :]     # (R, i, j, S)
+            pseudo = p.kappa * p.soph_k * contrib.max(axis=2)
+        else:
+            pseudo = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * conf[..., None])
         if p.claim_mode == "current":
             alpha = alpha_d + pseudo
             beta = beta_d.copy()
