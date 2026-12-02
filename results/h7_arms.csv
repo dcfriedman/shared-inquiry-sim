@@ -1,0 +1,49 @@
+arm,protocol,rule,team,budget,per_budget
+"shared evidence, free data, 15 agents, complete",pooled,threshold,0.8875,0.4085138888888889,2.172508754632305
+"shared evidence, free data, 15 agents, complete",pooled,unanimity,0.93,0.45965555555555554,2.0232541274867657
+"shared evidence, free data, 15 agents, complete",pooled,harman,0.8975,0.4326638888888889,2.074358464037391
+"shared evidence, free data, 15 agents, complete",pooled,hard,0.735,0.08036944444444444,9.14526665053745
+"shared evidence, free data, 15 agents, complete",standing,threshold,0.93,0.31645555555555555,2.938801306133914
+"shared evidence, free data, 15 agents, complete",standing,unanimity,0.92,0.4014194444444444,2.291867055103072
+"shared evidence, free data, 15 agents, complete",standing,harman,0.9475,0.37947500000000006,2.4968706765926605
+"shared evidence, free data, 15 agents, complete",standing,hard,0.7775,0.052477777777777776,14.815795045521915
+"shared evidence, free data, 15 agents, complete",sophisticated,threshold,0.8875,0.4085138888888889,2.172508754632305
+"shared evidence, free data, 15 agents, complete",sophisticated,unanimity,0.93,0.45965555555555554,2.0232541274867657
+"shared evidence, free data, 15 agents, complete",sophisticated,harman,0.8975,0.4326638888888889,2.074358464037391
+"shared evidence, free data, 15 agents, complete",sophisticated,hard,0.735,0.08036944444444444,9.14526665053745
+"shared evidence, claims, 15 agents, complete",pooled,threshold,0.6625,0.48641111111111107,1.3620165840509857
+"shared evidence, claims, 15 agents, complete",pooled,unanimity,0.7175,0.5089277777777778,1.4098267599637584
+"shared evidence, claims, 15 agents, complete",pooled,harman,0.72,0.4964527777777778,1.4502889947012974
+"shared evidence, claims, 15 agents, complete",pooled,hard,0.3975,0.15600277777777777,2.548031552144727
+"shared evidence, claims, 15 agents, complete",standing,threshold,0.8175,0.3780555555555555,2.1623806024981636
+"shared evidence, claims, 15 agents, complete",standing,unanimity,0.9825,0.6776361111111112,1.449893215385183
+"shared evidence, claims, 15 agents, complete",standing,harman,0.8725,0.4155083333333333,2.0998375483845093
+"shared evidence, claims, 15 agents, complete",standing,hard,0.3725,0.15856388888888887,2.349210798311231
+"shared evidence, claims, 15 agents, complete",sophisticated,threshold,0.9725,0.8888027777777778,1.0941684975732024
+"shared evidence, claims, 15 agents, complete",sophisticated,unanimity,1.0,0.9429194444444445,1.0605359831021266
+"shared evidence, claims, 15 agents, complete",sophisticated,harman,0.985,0.9216111111111112,1.0687805172101994
+"shared evidence, claims, 15 agents, complete",sophisticated,hard,0.08,0.26658333333333334,0.30009377930603315
+"split evidence, claims, 15 agents, random8",pooled,threshold,0.0,0.04437499999999999,0.0
+"split evidence, claims, 15 agents, random8",pooled,unanimity,0.005,0.048141666666666666,0.10386013501817552
+"split evidence, claims, 15 agents, random8",pooled,harman,0.005,1.0612966666666666,0.004711218038311626
+"split evidence, claims, 15 agents, random8",pooled,hard,0.0075,1.1739466666666665,0.006388705903732141
+"split evidence, claims, 15 agents, random8",standing,threshold,0.0025,0.15236666666666665,0.01640778823014658
+"split evidence, claims, 15 agents, random8",standing,unanimity,0.005,0.23330555555555554,0.021431122752708656
+"split evidence, claims, 15 agents, random8",standing,harman,0.68,0.9354772222222222,0.7269017180179577
+"split evidence, claims, 15 agents, random8",standing,hard,0.7825,1.160687222222222,0.6741695652527694
+"split evidence, claims, 15 agents, random8",sophisticated,threshold,0.135,0.3493166666666667,0.3864688200772937
+"split evidence, claims, 15 agents, random8",sophisticated,unanimity,0.155,0.7633277777777778,0.20305824642100742
+"split evidence, claims, 15 agents, random8",sophisticated,harman,0.605,1.0360477777777777,0.5839499036402226
+"split evidence, claims, 15 agents, random8",sophisticated,hard,0.6575,1.1757755555555554,0.5592053661035081
+"split evidence, claims, 6 agents, complete",pooled,threshold,0.0125,0.1103125,0.113314447592068
+"split evidence, claims, 6 agents, complete",pooled,unanimity,0.0125,0.1253125,0.09975062344139651
+"split evidence, claims, 6 agents, complete",pooled,harman,0.0775,1.0642666666666665,0.07282009521423204
+"split evidence, claims, 6 agents, complete",pooled,hard,0.105,1.1774999999999993,0.08917197452229304
+"split evidence, claims, 6 agents, complete",standing,threshold,0.05,0.23229166666666667,0.21524663677130046
+"split evidence, claims, 6 agents, complete",standing,unanimity,0.07,0.3397430555555556,0.2060380598082701
+"split evidence, claims, 6 agents, complete",standing,harman,0.575,0.969738888888889,0.5929431175631469
+"split evidence, claims, 6 agents, complete",standing,hard,0.6625,1.1714763888888882,0.5655256958515077
+"split evidence, claims, 6 agents, complete",sophisticated,threshold,0.115,0.35984027777777783,0.3195862361773163
+"split evidence, claims, 6 agents, complete",sophisticated,unanimity,0.125,0.6069722222222222,0.20594023156834926
+"split evidence, claims, 6 agents, complete",sophisticated,harman,0.485,1.0378777777777777,0.4672997248659123
+"split evidence, claims, 6 agents, complete",sophisticated,hard,0.545,1.1770722222222216,0.4630132201837896

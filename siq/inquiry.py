@@ -156,6 +156,7 @@ def run(A, p: IParams, R=1000, seed=0):
     rev_claim = np.full((R, N), -1); referee = np.zeros((R, N), dtype=int)
     approved = np.zeros((R, N), bool); rejected = np.zeros((R, N), bool)
     target_prev = np.full((R, N), -1)
+    prev_lead = np.full((R, N), -1)
     hist = np.full((p.window, R, N), -1, dtype=np.int64)   # recent claims, for track records
 
     regret = np.zeros(R)
@@ -201,7 +202,7 @@ def run(A, p: IParams, R=1000, seed=0):
             owed = (off[None] > 0) & (record > med)
         elif p.do == "random":
             owed = (off[None] > 0) & (rng.random((R, N, N)) < p.random_frac)
-        elif p.do in ("explore", "thompson", "egreedy", "sophisticated", "credit", "scheduler"):
+        elif p.do in ("explore", "thompson", "egreedy", "sophisticated", "soph_net", "credit", "scheduler"):
             owed = np.zeros((R, N, N), bool)
         elif p.do in ("review", "institution"):
             # assigned review: a new claim gets one randomly chosen neighbour as referee, who owes it a hearing
@@ -491,7 +492,17 @@ def run(A, p: IParams, R=1000, seed=0):
             w = w * np.where(mean_rec > 0, rr / np.maximum(mean_rec, 1e-9), 1.0)
         onehot_l = np.zeros((R, N, S))
         np.put_along_axis(onehot_l, lead[..., None], 1.0, axis=2)
-        if p.do == "sophisticated":
+        if p.do == "soph_net":
+            # realistic sophisticated updater: it cannot see provenance, so it infers it from the network. A partner's
+            # claim is discounted by how many of that partner's own neighbours claimed the same sector last round
+            # (the partner may simply have copied them): weight 1 / (1 + k_j)
+            prev_oh = np.zeros((R, N, S)); np.put_along_axis(prev_oh, np.where(prev_lead >= 0, prev_lead, 0)[..., None], 1.0, axis=2)
+            prev_oh *= (prev_lead >= 0)[..., None]
+            k = np.einsum("jm,rms->rjs", off, prev_oh)                                    # j's neighbours on s, last round
+            kj = np.take_along_axis(k, lead[..., None], 2)[..., 0]                        # ... on j's current claim
+            w = w * (1.0 / (1.0 + kj))[:, None, :] * p.soph_k
+            pseudo = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * conf[..., None])
+        elif p.do == "sophisticated":
             # agreeing claims may be echoes of one another, so a sector claimed by several partners counts once,
             # at the highest confidence among them
             contrib = w[..., None] * (onehot_l * conf[..., None])[:, None, :, :]     # (R, i, j, S)
@@ -508,6 +519,7 @@ def run(A, p: IParams, R=1000, seed=0):
         else:
             alpha += pseudo
 
+        prev_lead = lead.copy()
         hist = np.roll(hist, 1, axis=0)
         hist[0] = lead
 

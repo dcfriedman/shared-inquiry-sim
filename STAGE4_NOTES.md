@@ -63,3 +63,33 @@ What it shows (calibration only):
 
 Still to do for stage 4: tune settling thresholds with parity; the shared-evidence and partly split arms of H7; graphs other
 than complete; calibrate the survey (medium looks right); smaller teams for a meaningful level 3.
+
+## Follow-ups (2 December 2026, evening)
+**Realistic sophisticated updater (`soph_net`).** It cannot see provenance, so it discounts a partner's claim by how many of
+that partner's own neighbours claimed the same sector the round before (weight 1 / (1 + k)). Tuned, fresh seeds
+(`results/soph_net.csv`): it still ties standing on the team answer everywhere (complete graph, claims: 1.00 vs 1.00 medium,
+0.99 vs 0.98 hard; κ = 4: 1.00 vs 0.94). Speed: median rounds to a right answer 14 (medium) and 17 (hard), against standing
+26 and 24, shared inquiry 17 and 16, the idealized updater 9 and 16.
+
+**H7 arms (`results/h7_arms.csv`).** Shared evidence: the Harman gate settles about as early and as accurately as the
+confidence threshold (free data, standing: 0.95 at 38% of budget vs 0.93 at 32%). The hard gate, as operationalized for
+shared evidence (settle once no disagreeing claim is unheard), settles too early and does badly (0.73–0.78). It should
+instead wait for every partner's evidence; to be fixed. Split evidence: only the Harman and hard gates succeed (see below).
+
+**Split evidence with tuning parity (`results/split_parity.csv`).** An untuned first look had standing beating the
+sophisticated updater under split evidence (0.68 vs 0.60). With the settling threshold tuned for every protocol and fresh
+seeds over five graph draws, that advantage disappears:
+
+| Harman gate | random-8 (5 draws) | complete, 15 | complete, 6 |
+|---|---|---|---|
+| pooled | 0.01 | 0.00 | 0.07 |
+| standing | 0.72 (budget 0.97) | 0.61 (0.87) | 0.59 (1.05) |
+| shared inquiry | 0.67 (1.00) | 0.62 (0.89) | 0.60 (1.06) |
+| sophisticated updater | 0.76 (1.08) | 0.67 (1.04) | 0.59 (1.10) |
+| realistic updater | 0.72 (1.11) | 0.67 (1.07) | 0.57 (1.12) |
+
+Isolated agents, 6-agent team: vote 0.10, pass@6 0.77. So level 3 is still not reached; level 2 is passed by a wide margin.
+
+**Reading.** The settling norm does the work in hidden profiles, and it needs claims not to be counted as votes. Any protocol
+that avoids counting echoes as votes (standing, or either updater) succeeds with it; pooled teams fail even with it. Standing
+uses somewhat less budget (0.87–0.97 vs 1.04–1.11) but is no more accurate.
