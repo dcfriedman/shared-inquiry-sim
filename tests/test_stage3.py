@@ -59,3 +59,19 @@ def test_explore_sweeps_off_lead_at_the_set_rate():
                R=300, seed=5)
     # explore sweeps happen only on hearing rounds (every 2nd), so about 0.4 / 2 = 0.2 per agent-round
     assert abs(o["stats"]["hearing_sweeps"] - 0.2) < 0.02
+
+
+def test_settled_agents_stop_spending():
+    # With a settling rule, settled agents stop sweeping, so the share of budget used falls below 1;
+    # with no settling rule every agent sweeps every round.
+    base = dict(eps=0.1, n=5, T=40, regime="claims")
+    a = iq.run(graphs.complete(), iq.IParams(**base, settle="none"), R=200, seed=2)
+    b = iq.run(graphs.complete(), iq.IParams(**base, settle="threshold", s_thresh=0.8), R=200, seed=2)
+    assert abs(a["budget"].mean() - 1.0) < 1e-9 and b["budget"].mean() < 0.9
+
+
+def test_split_agents_sweep_only_readable_sectors():
+    # Under split evidence, agent i's own pings fall only on the third of sectors its instrument reads.
+    o = iq.run(graphs.complete(), iq.IParams(eps=0.1, n=5, T=20, regime="claims", split=True, debug=True), R=50, seed=2)
+    d = o["dbg"]
+    assert (d["own"][:, ~d["readable"]] == 0).all()

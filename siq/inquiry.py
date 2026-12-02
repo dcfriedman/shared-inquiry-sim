@@ -66,6 +66,14 @@ class IParams(bs.Params):
     split: bool = False         # each agent's instrument reads only one third of the sectors (view = agent index mod 3)
     survey: tuple = ((8, 4), (2, 6), (1, 7))   # common survey (contacts, misses) on one Decoy, the Prize, Water:
                                                #   everyone sees it, and it favours the Decoy
+    # ---- stage 4: settling (v1.6 §3-4) ----
+    settle: str = "none"        # none | threshold | hint | harman | unanimity | hard
+    s_thresh: float = 0.9       # settle when confidence in the lead (P lead beats runner-up) >= s_thresh
+    hint_factor: float = 0.5    # "hint": told evidence may be distributed, the agent demands more confidence:
+                                #   threshold becomes 1 - (1 - s_thresh) * hint_factor
+    want_sweeps: int = 2        # Harman/hard gate: evidence on an unreadable sector counts as in hand after this many
+                                #   sweeps' worth of a neighbour's pings
+    debug: bool = False
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
 
@@ -156,10 +164,16 @@ def run(A, p: IParams, R=1000, seed=0):
     stats = dict(hearing_sweeps=0.0, early_defeats=0.0, defeats=0.0, moved=0.0, distinct_sectors=0.0)
     rows = np.arange(R)
 
+    settled = np.zeros((R, N), bool)
+    answer = np.zeros((R, N), dtype=int)
+    budget = np.zeros(R)                                     # sweeps actually made (agent-rounds) plus asks
+    settle_round = np.full((R, N), p.T)
     for t in range(p.T):
         lead = bs.leads_of(alpha, beta, rng)
+        lead = np.where(settled, answer, lead)               # a settled agent's answer is fixed
         lead_hist[t] = lead
         pconf = bs.confidence(alpha, beta, lead)
+        pconf = np.where(settled, 1.0, pconf)
         conf = bs.coarse(pconf, p.conf_cuts)
         found |= ((lead == prize[:, None]) & (pconf >= 0.5)).any(axis=1)
 
@@ -206,6 +220,51 @@ def run(A, p: IParams, R=1000, seed=0):
         owed &= (lead[:, None, :] != lead[:, :, None])           # agreeing with my lead needs no hearing
         owed &= ~defeated
         owed &= (conf[:, None, :] >= p.hear_min_conf - 1e-9)
+
+        # ---- settling (stage 4) ----
+        need_ask = np.zeros((R, N, S), bool)                  # sectors whose outstanding evidence an agent will seek
+        if p.settle != "none":
+            mean_now = alpha / (alpha + beta)
+            thr = 1 - (1 - p.s_thresh) * p.hint_factor if p.settle == "hint" else p.s_thresh
+            ready = pconf >= thr
+            disagree = (lead[:, None, :] != lead[:, :, None]) & (off[None] > 0) & ~defeated
+            block = np.zeros((R, N), bool)
+            if p.settle in ("harman", "hard"):
+                lead_mean = np.take_along_axis(mean_now, lead[..., None], 2)
+                if p.split:
+                    # outstanding evidence: a sector the agent cannot read but a neighbour can, on which the agent holds
+                    # less evidence than that neighbour has gathered; high-impact if it is the lead or could overtake it
+                    # reasonable anticipation: a neighbour who can read a sector the agent cannot will hold evidence
+                    # on it; that evidence is outstanding until the agent has want_sweeps sweeps' worth of it
+                    nb_can = np.einsum("ij,js->is", off, readable.astype(float)) > 0             # (N, S)
+                    have = recv_a + recv_b
+                    outstanding = (~readable[None]) & nb_can[None] & (have < p.want_sweeps * p.n)
+                    if p.settle == "harman":
+                        # high-impact: plausible evidence could overturn the answer (upper 2-sd bound reaches the
+                        # lead's expected rate), or it bears on the lead itself
+                        # judged on the agent's own evidence (data, survey, replies), not on echoed claims
+                        md = alpha_d / (alpha_d + beta_d)
+                        sd_d = np.sqrt(alpha_d * beta_d / ((alpha_d + beta_d) ** 2 * (alpha_d + beta_d + 1)))
+                        lead_md = np.take_along_axis(md, lead[..., None], 2)
+                        hi = (md + 2 * sd_d >= lead_md)
+                        np.put_along_axis(hi, lead[..., None], True, axis=2)
+                        outstanding &= hi
+                    need_ask = outstanding
+                    block |= outstanding.any(axis=2)
+                # disagreeing live claims at medium/high confidence that are unheard also block (and become owed)
+                claim_hi = disagree & ((conf[:, None, :] >= 2 / 3 - 1e-9) if p.settle == "harman" else True)
+                heard_now = np.take_along_axis(swept + read, np.broadcast_to(lead[:, None, :], (R, N, N)), 2) >= p.h
+                pend = claim_hi & ~heard_now
+                block |= pend.any(axis=2)
+                owed |= pend & ready[:, :, None]
+            if p.settle == "unanimity":
+                block |= disagree.any(axis=2)
+            go_settle = ready & ~block & ~settled
+            if p.settle == "hard":
+                go_settle = ~block & ~settled                  # closure by protocol: only when nothing is outstanding
+            settle_round = np.where(go_settle, t, settle_round)
+            answer = np.where(go_settle, lead, answer)
+            settled |= go_settle
 
         # early defeat of unheard claims on decisive evidence; defeat of heard claims above tau
         if p.defeat_on == "data":
@@ -327,10 +386,12 @@ def run(A, p: IParams, R=1000, seed=0):
             n_eff = n_eff.astype(int)
         else:
             n_eff = np.full((R, N), p.n)
+        n_eff = np.where(settled, 0, n_eff)
+        budget += (~settled).sum(axis=1)
         c = sweep_agents(target, kind, p, n_eff, water_rate, rng)
         tt = np.zeros((R, S)); np.put_along_axis(tt, target, 1.0, axis=1)
         stats["distinct_sectors"] += tt.sum() * N / R          # divided by N*T below -> per round
-        regret += (p.theta_star - np.take_along_axis(rates, target, axis=1)).sum(axis=1)
+        regret += ((p.theta_star - np.take_along_axis(rates, target, axis=1)) * ~settled).sum(axis=1)
         target_prev = target.copy()
         stats["hearing_sweeps"] += np.take_along_axis(live_unheard, target[..., None], 2).sum() / R
         np.put_along_axis(swept, target[..., None], np.take_along_axis(swept, target[..., None], 2) + 1, axis=2)
@@ -375,9 +436,26 @@ def run(A, p: IParams, R=1000, seed=0):
         alpha += dA; beta += dB; alpha_d += dA; beta_d += dB
         np.put_along_axis(own_a, target[..., None], np.take_along_axis(own_a, target[..., None], 2) + c[..., None], axis=2)
         np.put_along_axis(own_b, target[..., None], np.take_along_axis(own_b, target[..., None], 2) + (n_eff - c)[..., None], axis=2)
-        if p.split and t % p.hear_every == 0:
+        if p.split and (t % p.hear_every == 0 or p.settle in ("harman", "hard")):
             # a hearing of a claim about a sector the agent cannot read is given by asking the partner for its own
             # contact counts on that sector (one ask per hearing round); the reply replaces any earlier reply
+            # Harman-gate asks: seek outstanding high-impact evidence from a neighbour who can read the sector
+            if need_ask.any():
+                pick_s = np.argmax(need_ask + rng.random(need_ask.shape) * 1e-3, axis=2)        # (R, N)
+                has_h = need_ask.any(axis=2) & ~settled
+                rr2 = np.arange(R)[:, None].repeat(N, 1); ii2 = np.arange(N)[None, :].repeat(R, 0)
+                nb_reads = readable[:, pick_s].transpose(1, 2, 0) & (off[None] > 0)          # (R, i, j): j reads i's sector
+                pings_j = (own_a + own_b)[rr2[..., None], np.arange(N)[None, None, :], pick_s[..., None]]   # (R, i, j)
+                jbest = np.argmax(np.where(nb_reads, pings_j, -1), axis=2)
+                na = np.where(has_h, own_a[rr2, jbest, pick_s], recv_a[rr2, ii2, pick_s])
+                nb = np.where(has_h, own_b[rr2, jbest, pick_s], recv_b[rr2, ii2, pick_s])
+                da, db = na - recv_a[rr2, ii2, pick_s], nb - recv_b[rr2, ii2, pick_s]
+                recv_a[rr2, ii2, pick_s] = na; recv_b[rr2, ii2, pick_s] = nb
+                for arr, d in ((alpha, da), (alpha_d, da), (beta, db), (beta_d, db)):
+                    arr[rr2, ii2, pick_s] += d
+                read[rr2, ii2, pick_s] += np.where(has_h, p.h, 0)                            # an ask is a hearing of that sector
+                budget += has_h.sum(axis=1) * 0.2                                             # an ask costs 1/5 of a sweep
+                stats["asks"] = stats.get("asks", 0.0) + has_h.sum() / R
             unread_owed = owed & ~claim_heard & ~readable[None, :, :].repeat(R, 0)[np.arange(R)[:, None, None],
                           np.arange(N)[None, :, None], np.broadcast_to(lead[:, None, :], (R, N, N))]
             has = unread_owed.any(axis=2)
@@ -434,9 +512,17 @@ def run(A, p: IParams, R=1000, seed=0):
         hist[0] = lead
 
     final_lead = bs.leads_of(alpha, beta, rng)
+    final_lead = np.where(settled, answer, final_lead)
     out = bs.summarize(lead_hist, final_lead, kind, prize, regret, p)
     out["lost_discovery"] = found & ~out["correct"]
     out["stats"] = {k: v / (N * p.T) for k, v in stats.items()}    # per agent-round
+    out["budget"] = budget / (N * p.T)                                # share of the full budget used
+    out["settled_share"] = settled.mean(axis=1)
+    out["settle_round"] = settle_round.mean(axis=1)
+    out["any_correct"] = (final_lead == prize[:, None]).any(axis=1)
+    if p.debug:
+        out["dbg"] = dict(alpha=alpha, beta=beta, kind=kind, prize=prize, readable=readable, own=own_a + own_b,
+                          recv=recv_a + recv_b, final=final_lead)
     out["share_prize_by_round"] = (lead_hist == prize[None, :, None]).mean(axis=(1, 2))
     out["share_decoy_by_round"] = np.take_along_axis(kind[None, :, :].repeat(p.T, 0), lead_hist.astype(int), 2).__eq__(1).mean(axis=(1, 2))
     return out
