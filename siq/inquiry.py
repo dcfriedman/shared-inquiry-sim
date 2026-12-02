@@ -62,6 +62,10 @@ class IParams(bs.Params):
     soph_k: float = 1.0         # sophisticated updater: agreeing claims count once, with this weight multiplier
     credit_c: float = 1.0       # credit incentive: payoff = credence / (1 + neighbours on that sector last round)^c
     sched_x: float = 0.1        # scheduler: share of assignments spread uniformly (exploration)
+    # ---- stage 4: split evidence (hidden profile), v1.6 §3 ----
+    split: bool = False         # each agent's instrument reads only one third of the sectors (view = agent index mod 3)
+    survey: tuple = ((8, 4), (2, 6), (1, 7))   # common survey (contacts, misses) on one Decoy, the Prize, Water:
+                                               #   everyone sees it, and it favours the Decoy
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
 
@@ -116,6 +120,19 @@ def run(A, p: IParams, R=1000, seed=0):
     prize = np.argmax(kind == 2, axis=1)
     alpha = rng.uniform(0, p.prior_max, (R, N, S)) + 1e-6
     beta = rng.uniform(0, p.prior_max, (R, N, S)) + 1e-6
+    if p.split:
+        readable = (np.arange(S)[None, :] // 3) == (np.arange(N)[:, None] % 3)          # (N, S)
+        d1 = np.argmax(kind == 1, axis=1)                                               # the surveyed Decoy
+        sv_a = np.full((R, S), float(p.survey[2][0])); sv_b = np.full((R, S), float(p.survey[2][1]))
+        sv_a[np.arange(R), d1], sv_b[np.arange(R), d1] = p.survey[0]
+        sv_a[np.arange(R), prize], sv_b[np.arange(R), prize] = p.survey[1]
+        decoy2 = (kind == 1) & (np.arange(S)[None, :] != d1[:, None])
+        sv_a[decoy2], sv_b[decoy2] = p.survey[1]                                        # other Decoy looks like the Prize
+        alpha += sv_a[:, None, :]; beta += sv_b[:, None, :]
+    else:
+        readable = np.ones((N, S), bool)
+    own_a = np.zeros((R, N, S)); own_b = np.zeros((R, N, S))     # counts from the agent's own sweeps
+    recv_a = np.zeros((R, N, S)); recv_b = np.zeros((R, N, S))   # counts obtained by asking a partner (split evidence)
     alpha_d, beta_d = alpha.copy(), beta.copy()             # evidence from data only (no pseudo-contacts)
     pseudo_acc = np.zeros((R, N, S))                        # accumulated, decaying pseudo-contacts from claims
     water_rate = np.full(N, p.theta0)
@@ -263,6 +280,12 @@ def run(A, p: IParams, R=1000, seed=0):
             intent = np.where(go, alt, intent)
             stats["hearing_sweeps"] += go.sum() / R                             # counted as hearing-like volume
 
+        if p.split:
+            ok = readable[np.arange(N)[None, :], intent]
+            fallback = np.argmax(np.where(readable[None], mean, -1.0) + rng.random(mean.shape) * 1e-9, axis=2)
+            intent = np.where(ok, intent, fallback)
+            pref = np.where(readable[None], pref, -100.0)
+
         # ---- Mutual Responsiveness: finalize one at a time, moving off crowded sectors ----
         target = intent.copy()
         if p.mr:
@@ -350,6 +373,25 @@ def run(A, p: IParams, R=1000, seed=0):
         dA = np.einsum("rij,rjs->ris", W_data, onehot_t * c[..., None])
         dB = np.einsum("rij,rjs->ris", W_data, onehot_t * (n_eff - c)[..., None])
         alpha += dA; beta += dB; alpha_d += dA; beta_d += dB
+        np.put_along_axis(own_a, target[..., None], np.take_along_axis(own_a, target[..., None], 2) + c[..., None], axis=2)
+        np.put_along_axis(own_b, target[..., None], np.take_along_axis(own_b, target[..., None], 2) + (n_eff - c)[..., None], axis=2)
+        if p.split and t % p.hear_every == 0:
+            # a hearing of a claim about a sector the agent cannot read is given by asking the partner for its own
+            # contact counts on that sector (one ask per hearing round); the reply replaces any earlier reply
+            unread_owed = owed & ~claim_heard & ~readable[None, :, :].repeat(R, 0)[np.arange(R)[:, None, None],
+                          np.arange(N)[None, :, None], np.broadcast_to(lead[:, None, :], (R, N, N))]
+            has = unread_owed.any(axis=2)
+            j = np.argmax(unread_owed + rng.random((R, N, N)) * 1e-3, axis=2)              # which partner to ask
+            sct = lead[np.arange(R)[:, None], j]                                            # the claimed sector
+            ii = np.arange(N)[None, :].repeat(R, 0); rr_ = np.arange(R)[:, None].repeat(N, 1)
+            na = np.where(has, own_a[rr_, j, sct], recv_a[rr_, ii, sct])
+            nb = np.where(has, own_b[rr_, j, sct], recv_b[rr_, ii, sct])
+            da, db = na - recv_a[rr_, ii, sct], nb - recv_b[rr_, ii, sct]
+            recv_a[rr_, ii, sct] = na; recv_b[rr_, ii, sct] = nb
+            for arr, d in ((alpha, da), (alpha_d, da), (beta, db), (beta_d, db)):
+                arr[rr_, ii, sct] += d
+            read[rr_, ii, sct] += np.where(has, p.h, 0)
+            stats["asks"] = stats.get("asks", 0.0) + has.sum() / R
 
         # claims: equal weight, or reputation-weighted
         w = W_claim * 1.0
