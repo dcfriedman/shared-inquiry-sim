@@ -517,6 +517,11 @@ def run(A, p: IParams, R=1000, seed=0):
     out["lost_discovery"] = found & ~out["correct"]
     out["stats"] = {k: v / (N * p.T) for k, v in stats.items()}    # per agent-round
     out["budget"] = budget / (N * p.T)                                # share of the full budget used
+    # time to answer: first round from which the plurality of leads is the Prize in every later round (T if never)
+    counts = np.stack([(lead_hist == s_).sum(axis=2) for s_ in range(S)], axis=2)        # (T, R, S)
+    plural_ok = np.argmax(counts, axis=2) == prize[None, :]                               # (T, R)
+    stays = np.flip(np.cumprod(np.flip(plural_ok, 0), axis=0), 0).astype(bool)          # ok from t to the end
+    out["time_to_answer"] = np.where(stays.any(axis=0), np.argmax(stays, axis=0), p.T)
     out["settled_share"] = settled.mean(axis=1)
     out["settle_round"] = settle_round.mean(axis=1)
     out["any_correct"] = (final_lead == prize[:, None]).any(axis=1)
