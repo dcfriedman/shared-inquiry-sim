@@ -43,3 +43,19 @@ def test_current_claims_are_bounded():
     p = iq.IParams(eps=0.1, n=5, T=40, regime="claims", kappa=2.0, claim_mode="current")
     o = iq.run(graphs.complete(), p, R=100, seed=3)
     assert o["team_correct"].mean() > 0.5   # runs to completion; boundedness is structural (see inquiry.run)
+
+
+def test_shared_verdicts_only_with_mr():
+    # Without MR, a neighbour's hearing never counts for me; with MR and shared verdicts, hearings fall
+    # (others' checks spare some of mine).
+    base = dict(eps=0.1, n=5, T=40, regime="claims", do="standing")
+    a = iq.run(graphs.complete(), iq.IParams(**base, mr=True, share_verdicts=False, gamma=0.0), R=300, seed=5)
+    b = iq.run(graphs.complete(), iq.IParams(**base, mr=True, share_verdicts=True, gamma=0.0), R=300, seed=5)
+    assert b["stats"]["hearing_sweeps"] < a["stats"]["hearing_sweeps"]
+
+
+def test_explore_sweeps_off_lead_at_the_set_rate():
+    o = iq.run(graphs.complete(), iq.IParams(eps=0.1, n=5, T=40, regime="claims", do="explore", explore_rate=0.4),
+               R=300, seed=5)
+    # explore sweeps happen only on hearing rounds (every 2nd), so about 0.4 / 2 = 0.2 per agent-round
+    assert abs(o["stats"]["hearing_sweeps"] - 0.2) < 0.02

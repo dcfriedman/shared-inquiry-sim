@@ -23,7 +23,7 @@ S = bs.S
 
 @dataclass
 class IParams(bs.Params):
-    do: str = "pooled"          # pooled | reputation | earned | standing | random
+    do: str = "pooled"          # pooled | reputation | earned | standing | random | explore
     mr: bool = False            # Mutual Responsiveness on/off
     q: int = 2                  # MR crowding quota: neighbours already on a sector before I move off it
     gamma: float = 0.1          # MR coordination cost: share of a round's pings spent announcing
@@ -49,6 +49,12 @@ class IParams(bs.Params):
     count_once: bool = False        # a partner's claim adds pseudo-contacts only when new (changed lead or
                                     #   higher confidence), not every round
     mr_scope: str = "hearings"  # "hearings": MR moves only sweeps that are hearings; "all": any sweep
+    random_frac: float = 0.5    # "random": share of partners owed a hearing each round (tuned to match a volume)
+    explore_rate: float = 0.0   # "explore": chance, on hearing rounds, of sweeping a random non-lead sector
+                                #   (matched random exploration: hearing-like volume, no claims owed anything)
+    share_verdicts: bool = True # MR: a neighbour's completed hearing of a sector counts rho hearing units for me
+    rho: float = 0.5
+    mr_divide_data: bool = True # MR under free data sharing: divide plausible sectors (any sweep may move)
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
 
@@ -153,7 +159,9 @@ def run(A, p: IParams, R=1000, seed=0):
             med = np.nanmedian(rec_masked, axis=2, keepdims=True)
             owed = (off[None] > 0) & (record > med)
         elif p.do == "random":
-            owed = (off[None] > 0) & (rng.random((R, N, N)) < 0.5)
+            owed = (off[None] > 0) & (rng.random((R, N, N)) < p.random_frac)
+        elif p.do == "explore":
+            owed = np.zeros((R, N, N), bool)
         else:
             raise ValueError(p.do)
         scrutinized = owed.copy()                                # partners whose claims this level scrutinizes
@@ -167,6 +175,9 @@ def run(A, p: IParams, R=1000, seed=0):
         else:
             pb = p_beats_pairs(alpha, beta, lead, lead)              # P(my lead beats j's claim), (R, i, j)
         heard_units = swept + read
+        if p.mr and p.share_verdicts:
+            done = (swept + read) >= p.h                                      # (R, k, s): k has heard s
+            heard_units = heard_units + p.rho * np.einsum("ik,rks->ris", off, done.astype(float))
         claim_heard = np.take_along_axis(heard_units, np.broadcast_to(lead[:, None, :], (R, N, N)), 2) >= p.h
         kill = owed & ((claim_heard & (pb >= p.tau)) | (~claim_heard & (pb >= p.tau_d)))
         stats["early_defeats"] += (kill & ~claim_heard).sum() / R
@@ -188,6 +199,11 @@ def run(A, p: IParams, R=1000, seed=0):
         if t % p.hear_every == 0:
             pref = np.where(live_unheard, 10.0 - swept * 0.01, pref)
         intent = np.argmax(pref + rng.random(pref.shape) * 1e-9, axis=2)
+        if p.do == "explore" and t % p.hear_every == 0 and p.explore_rate > 0:
+            go = rng.random((R, N)) < p.explore_rate
+            alt = (lead + 1 + rng.integers(0, S - 1, (R, N))) % S                # uniform over the other 8 sectors
+            intent = np.where(go, alt, intent)
+            stats["hearing_sweeps"] += go.sum() / R                             # counted as hearing-like volume
 
         # ---- Mutual Responsiveness: finalize one at a time, moving off crowded sectors ----
         target = intent.copy()
@@ -203,15 +219,20 @@ def run(A, p: IParams, R=1000, seed=0):
                 fin_oh *= ok[..., None]
                 crowd = np.einsum("rj,rjs->rs", nb, fin_oh)                  # neighbours already on each sector
                 pa = pref[rows, a]                                           # (R, S)
-                if p.mr_scope == "hearings":
-                    # candidates: unheard live sectors and the agent's own lead; never an arbitrary sector
+                divide = p.mr_divide_data and p.regime == "data"
+                if p.mr_scope == "hearings" or divide:
+                    # candidates: unheard live sectors and the agent's own lead; under free data with division,
+                    # also the agent's three most plausible sectors. Never an arbitrary (likely empty) sector.
                     cand = live_unheard[rows, a].copy()
                     cand[rows, lead[rows, a]] = True
+                    if divide:
+                        top3 = np.argsort(-mean[rows, a], axis=1)[:, :3]
+                        np.put_along_axis(cand, top3, True, axis=1)
                     pa = np.where(cand, pa, -50.0)
                 choice = np.argmax(pa - 100.0 * (crowd >= p.q) + rng.random(pa.shape) * 1e-9, axis=1)
                 all_crowded = ((crowd >= p.q) | (pa <= -50.0)).all(axis=1)
                 choice = np.where(all_crowded, intent[rows, a], choice)
-                if p.mr_scope == "hearings":
+                if p.mr_scope == "hearings" and not divide:
                     is_hearing = live_unheard[rows, a, intent[rows, a]]
                     choice = np.where(is_hearing, choice, intent[rows, a])  # own-lead sweeps never move
                 stats["moved"] += (choice != intent[rows, a]).sum() / R

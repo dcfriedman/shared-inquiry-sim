@@ -89,6 +89,12 @@ Each rule names the function that implements it. Design references are to draft 
 - **Mutual Responsiveness:** agents announce intended sweeps, then finalize one at a time in random order. An agent about
   to give a hearing on a sector q = 2 or more neighbours are already sweeping moves to another uncrowded unheard claim, or
   to its own lead. Announcing costs γ = 0.1 of the round's pings.
+- **Shared verdicts (decided, stage 3b):** under MR, each neighbour who has heard a sector adds ρ = 0.5 hearing units to my
+  count for that sector, so partners' checks can spare some of mine.
+- **MR dividing sectors (decided, stage 3b):** under free data sharing only, MR may move any sweep; candidates are the agent's
+  own lead, its unheard live claims and its three most plausible sectors.
+- **Matched controls (stage 3b):** random hearing with the share of partners tuned to match earned hearing's volume; matched
+  random exploration (`explore`): on hearing rounds, a random off-lead sweep with a rate set to match standing's volume.
 - **Mixed reliability:** optionally, some agents have noisier instruments (Water at 0.30).
 - **Claims over time (decided):** claims accumulate as pseudo-contacts but decay by δ = 0.9 a round; κ = 2.
 - **After a hearing (decided):** the agent's own check replaces the claim; if its own data now favour the claimed sector,
