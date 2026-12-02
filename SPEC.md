@@ -1,4 +1,4 @@
-# Simulator spec, in plain English (stage 1)
+# Simulator spec, in plain English (stages 1–2)
 
 This file says what the code does, rule by rule, so it can be checked without reading Python.
 Each rule names the function that implements it. Design references are to draft v1.4.
@@ -7,7 +7,7 @@ Each rule names the function that implements it. Design references are to draft 
 - Fifteen agents. Graphs: empty (nobody sees anybody), cycle (2 neighbours each), random with mean
   degree 4 and 8, three tight teams of five joined by single bridges (mean degree 4.4), complete (14).
 - Every agent always sees its own results (the graph includes self-links).
-- The random graphs are one fixed draw each (seed 7). **To do:** average over several draws in the confirmatory runs.
+- Stage 1 used one fixed draw of each random graph; from stage 2 on, results average over 5 draws.
 
 ## Battleship environment (`siq/battleship.py`)
 - Nine sectors. Each run places one Prize, two Decoys and six Water sectors at random (`draw_layout`).
@@ -35,8 +35,7 @@ Each rule names the function that implements it. Design references are to draft 
 - **Decoy lock-in:** at least 90% lead the same Decoy in each of the last 5 rounds.
 - **Regret:** per agent-round, 0.50 minus the true rate of the sector swept.
 - **Transient diversity:** entropy of the spread of leads, averaged over rounds.
-- **Lost discovery:** some agent led with the Prize at some point, but there was no correct consensus.
-  *Deviation:* the design defines this by credence ≥ 0.5; stage 1 uses leads. Fix in stage 2.
+- **Lost discovery:** see stage 2 below (now credence-based, as in the design).
 
 ## Two-armed bandit (`siq/bandit.py`; v1.4 second environment)
 - Arm A pays 0.5, known. Arm B pays 0.5 + ε, unknown. Agents hold a Beta belief about B, started at random as above.
@@ -47,8 +46,35 @@ Each rule names the function that implements it. Design references are to draft 
 - This is the known-arm version used in much of the follow-up literature; Zollman (2010) also studied a version
   where both arms are unknown.
 
-## Known limits of stage 1
+## Claim sharing (stage 2; `claim_update`, `confidence`, `coarse`)
+- Agents see only their neighbours' **lead** and a **coarse confidence**, never their data.
+- Confidence: the probability (normal approximation) that the agent's lead has a higher rate than its
+  runner-up. Below 0.7 is low (1/3), 0.7–0.9 medium (2/3), 0.9 and above high (1).
+- **Pooled uptake (v1.4 §4):** every claim an agent hears adds κ × confidence pseudo-contacts to the
+  claimed sector, every round. A claim adds no misses: it carries no data. Because an agent's lead is
+  partly built from claims it heard, and neighbours hear its lead, one early result can echo around
+  the network and look like many independent ones. That is the cascade mechanism.
+- *Modelling choice to check:* pseudo-contacts go to the contact count only, as the design's wording says.
+  An alternative would add them as pseudo-pings at the Prize rate (contacts and misses). The first makes
+  claims stronger. κ is calibrated against it (below).
+- Agents still learn from their own sweeps.
+
+## Bounded attention (stage 2; `attention_mask`, `data_update`)
+- Each round an agent takes in the raw data of at most b neighbours (b = 2), chosen at random under
+  pooling. Every other neighbour reaches it only as a claim, as above.
+
+## Team answer and the equal-budget references (stage 2)
+- **Team answer:** the plurality of agents' final leads (ties at random). This stands in until stage 3
+  adds settling.
+- **Isolated ensemble:** the same agents on the empty graph. Every protocol so far spends one sweep per
+  agent per round, so all budgets are equal (n_B = 15). From the isolated run: **one agent alone** (share of
+  isolated agents whose final lead is the Prize), **majority vote** (their plurality is the Prize) and
+  **pass@15** (at least one of them leads the Prize).
+- **Lost discovery** is now defined as in the design: some agent led the Prize with confidence ≥ 0.5,
+  but the community did not reach correct consensus.
+- Random graphs are now averaged over 5 draws.
+
+## Known limits
 - "Correct consensus" needs 90% of agents to agree, so the empty graph almost never counts as correct.
-  That is expected: isolated agents don't converge on anything together. The proper reference for the
-  empty graph is the share of isolated agents who are right and their pass@n (stage 2, U1 in v1.4).
-- Only free data sharing. Claim sharing, bounded attention, hearings, coordination, settling and rivals come next.
+  That is expected: isolated agents don't converge on anything together; stage 2 adds the proper references.
+- Not yet built: hearings (standing, reputation, earned), Mutual Responsiveness, settling, rivals, split evidence.
