@@ -1,0 +1,10 @@
+[κ=2.0 rewire every never] pooled: 0.86 | standing: 1.00 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 1.00 | realistic, map lag 5: 1.00 | realistic, map current: 1.00
+[κ=2.0 rewire every 20] pooled: 0.84 | standing: 1.00 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 1.00 | realistic, map lag 5: 1.00 | realistic, map current: 1.00
+[κ=2.0 rewire every 10] pooled: 0.84 | standing: 1.00 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 1.00 | realistic, map lag 5: 1.00 | realistic, map current: 1.00
+[κ=2.0 rewire every 5] pooled: 0.83 | standing: 1.00 | standing+MR: 0.98 | idealized updater: 1.00 | realistic, map never updated: 1.00 | realistic, map lag 5: 1.00 | realistic, map current: 0.99
+[κ=2.0 rewire every 2] pooled: 0.86 | standing: 1.00 | standing+MR: 1.00 | idealized updater: 1.00 | realistic, map never updated: 1.00 | realistic, map lag 5: 1.00 | realistic, map current: 1.00
+[κ=4.0 rewire every never] pooled: 0.68 | standing: 0.98 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 0.98 | realistic, map lag 5: 0.98 | realistic, map current: 0.98
+[κ=4.0 rewire every 20] pooled: 0.65 | standing: 0.98 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 0.98 | realistic, map lag 5: 0.98 | realistic, map current: 0.99
+[κ=4.0 rewire every 10] pooled: 0.65 | standing: 1.00 | standing+MR: 1.00 | idealized updater: 1.00 | realistic, map never updated: 0.98 | realistic, map lag 5: 0.99 | realistic, map current: 0.98
+[κ=4.0 rewire every 5] pooled: 0.66 | standing: 0.99 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 0.98 | realistic, map lag 5: 0.98 | realistic, map current: 0.99
+[κ=4.0 rewire every 2] pooled: 0.70 | standing: 0.99 | standing+MR: 0.99 | idealized updater: 1.00 | realistic, map never updated: 0.99 | realistic, map lag 5: 1.00 | realistic, map current: 0.99

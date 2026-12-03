@@ -83,6 +83,10 @@ class IParams(bs.Params):
     rewire_every: int = 0       # if > 0, the actual network is redrawn (same mean degree) every this many rounds;
                                 #   the updater's map stays the initial network
     rewire_k: int = 8
+    map_lag: int = -1           # with rewiring: the realistic updater learns the new network this many rounds after each
+                                #   rewire (-1 = never; its map stays the initial network)
+    hear_quality: float = 1.0   # share of agents whose hearings are real checks; the rest rubber-stamp: their hearings
+                                #   are marked done but the claim keeps counting at full weight
     stubborn: int = 0           # this many agents always claim the same Decoy at high confidence, whatever they find
                                 #   (biased or captured teammates); they are left out of the team answer
     complementary: bool = False # E11: each agent's instrument is blurred on a different third of the sectors
@@ -206,11 +210,17 @@ def run(A, p: IParams, R=1000, seed=0):
     answer = np.zeros((R, N), dtype=int)
     budget = np.zeros(R)                                     # sweeps actually made (agent-rounds) plus asks
     settle_round = np.full((R, N), p.T)
+    real_check = rng.random((R, N)) < p.hear_quality               # (R, i): i's hearings are real checks
+    map_due = []                                                   # (round, new map) pending for the realistic updater
     for t in range(p.T):
         if p.rewire_every and t > 0 and t % p.rewire_every == 0:
             from . import graphs as _g
             A = _g.random_regular(N, p.rewire_k, seed=int(mrng.integers(1 << 30)))
             off = A - eye
+            if p.map_lag >= 0:
+                map_due.append((t + p.map_lag, off.copy()))
+        while map_due and map_due[0][0] <= t:
+            map_off = map_due.pop(0)[1]
         lead = bs.leads_of(alpha, beta, rng)
         lead = np.where(settled, answer, lead)               # a settled agent's answer is fixed
         lead_hist[t] = lead
@@ -553,7 +563,7 @@ def run(A, p: IParams, R=1000, seed=0):
             pending = owed & ~claim_heard                     # owed a hearing and not yet heard: not counted
             w = w * ~pending
         if p.heard_replaces:
-            checked = scrutinized & claim_heard
+            checked = scrutinized & claim_heard & real_check[:, :, None]
             own_lead_d = np.argmax(alpha_d / (alpha_d + beta_d), axis=2)          # what i's own data favour
             concur = own_lead_d[:, :, None] == lead[:, None, :]                   # ... is j's claimed sector
             w = w * ~checked + p.omega * w * (checked & concur)

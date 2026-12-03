@@ -1,0 +1,10 @@
+entry,kappa,protocol,team,params
+contacts,1,sophisticated (extended grid),1.0,{'soph_k': 0.25}
+contacts,2,sophisticated (extended grid),1.0,{'soph_k': 0.18}
+contacts,4,sophisticated (extended grid),0.9975,{'soph_k': 0.06}
+contacts,8,sophisticated (extended grid),0.9975,{'soph_k': 0.03}
+contacts,16,sophisticated (extended grid),0.9925,{'soph_k': 0.01}
+contacts,32,sophisticated (extended grid),1.0,{'soph_k': 0.01}
+estimate,16,sophisticated (extended grid),1.0,{'soph_k': 0.06}
+estimate,32,sophisticated (extended grid),1.0,{'soph_k': 0.03}
+estimate,64,sophisticated (extended grid),1.0,{'soph_k': 0.01}

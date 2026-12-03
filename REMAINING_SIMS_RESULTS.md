@@ -194,3 +194,97 @@ Paired episodes needed:
 simulated ones. They do not detect quarter-sized effects. D8 as written (5-point margin) needs about 1,900 episodes, so either
 the margin goes to 10 points or D8 becomes secondary. HiddenBench (195 episodes per cell) powers D13 down to about a third of
 the simulated effect.
+
+## 12. Anchoring κ to advice-taking data (`scripts/kappa_anchor.py`, `results/kappa_anchor.csv`)
+Judge-advisor studies find people move about 20–30% toward one advisor's estimate (50% would be equal weighting). In the model,
+one neighbour's standing claim contributes κ·c/(1−δ) pseudo-observations at steady state. Weight of advice = that over (itself
+plus the hearer's own evidence on the sector). Bracketing own evidence between the per-sector average and the evidence on the
+hearer's own lead, a weight of 0.3 implies:
+
+| round | κ range for weight of advice 0.3 |
+|---|---|
+| 10 | about 0.3–3 |
+| 20 | about 0.6–7 |
+| 40 | about 1–13 |
+
+Central values are about 1–5. Weights of 0.2 and 0.5 shift this by roughly ×0.6 and ×2.3.
+
+**What it shows.** Human-like advice-taking puts κ at about 1–5. If a claim counts as strong evidence for the claimed option
+(contacts), that is inside the cascade regime, which begins near κ = 1. If a claim conveys the advisor's estimate, it is far
+outside it (cascades only from κ ≈ 16–32). The empirical question is therefore *what a claim is taken to assert*, not how much
+weight it gets.
+
+## 13. Retuned cascade map (`results/retune_kappa.csv`, `results/retune_kappa_updater.csv`): corrects section 10
+Every protocol retuned at each κ (stage 5 grids; the updater's grid extended downward because its optimum sat at the edge).
+Complete graph, claims, medium, team correct:
+
+| | κ = 1 | 2 | 4 | 8 | 16 | 32 | estimate 16 | 32 | 64 |
+|---|---|---|---|---|---|---|---|---|---|
+| pooled | 0.83 | 0.67 | 0.48 | 0.39 | 0.34 | 0.30 | 0.97 | 0.91 | 0.79 |
+| standing | 1.00 | 0.99 | 0.99 | 1.00 | 0.98 | 0.99 | 1.00 | 0.98 | 0.99 |
+| shared inquiry | 0.99 | 1.00 | 0.98 | 0.99 | 0.97 | 0.96 | 0.99 | 0.99 | 0.99 |
+| updater | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+**Correction.** Section 10's finding that standing alone fails from κ = 8 while shared inquiry holds was an artifact of using
+parameters tuned at κ = 2. Retuned, standing holds at 0.98–1.00 at every κ, and so does shared inquiry. The claim that Mutual
+Responsiveness is what keeps shared inquiry robust to strong testimony is withdrawn.
+
+The updater stays at 0.99–1.00 by shrinking its testimony weight as κ grows (to 0.01 at κ ≥ 16): it simply stops listening
+and lets the final vote corroborate. This is the strategy from the corroboration tests again. Pooling has no such dial, which
+is why it is the only protocol that fails.
+
+## 14. Rubber-stamp hearings (`results/rubber_stamp.csv`)
+A share 1 − q of agents rubber-stamp: their hearings are marked done, but the claim keeps counting at full weight. Team correct:
+
+| | q = 1 | 0.75 | 0.5 | 0.25 | 0 | pooled |
+|---|---|---|---|---|---|---|
+| κ 2, complete: standing | 1.00 | 0.99 | 0.95 | 0.94 | 0.65 | 0.72 |
+| κ 2, complete: shared inquiry | 0.99 | 0.94 | 0.86 | 0.69 | 0.70 | 0.72 |
+| κ 4, complete: standing | 0.94 | 0.94 | 0.89 | 0.85 | 0.51 | 0.48 |
+| κ 4, complete: shared inquiry | 0.97 | 0.96 | 0.84 | 0.72 | 0.48 | 0.48 |
+| κ 4, random-8: standing | 0.99 | 0.98 | 0.95 | 0.86 | 0.71 | 0.66 |
+
+**What it shows.**
+- **Standing degrades gracefully.** With half the agents rubber-stamping it keeps most of its advantage; it collapses to pooling
+  only when nobody really checks.
+- **Shared inquiry degrades faster.** Shared verdicts spread rubber-stamped "hearings" to partners, who then treat the claim as
+  heard. At q = 0.25 on the complete graph it falls to pooling or below.
+
+Mutual Responsiveness amplifies whatever quality hearings have. For LLM teams this is the main risk to test: if hearings are
+nod-throughs, verdict sharing makes things worse, not better.
+
+## 15. Dynamic networks (`results/dynamic_net.csv`)
+The network is redrawn every 20, 10, 5 or 2 rounds (random-8). The realistic updater's map never updates, updates after 5
+rounds, or is always current. **Null:** every protocol except pooling scores 0.98–1.00 at κ = 2 and 4, whatever the rewiring
+rate. Pooled stays at 0.65–0.86. A stale map costs the realistic updater nothing here, consistent with the map test (a changing
+map costs time, not accuracy). Dynamic networks do not add support for the ecological argument; only missing knowledge
+(partial maps) does.
+
+## 16. Environment sweep, Rosenstock-style (`results/env_sweep.csv`)
+One parameter at a time from the medium baseline; claims, κ = 2; stage 5 parameters (not retuned). Team correct, random-k /
+complete:
+
+| setting | pooled | standing | shared inquiry | updater |
+|---|---|---|---|---|
+| baseline | 0.84 / 0.72 | 1.00 / 1.00 | 0.99 / 0.99 | 1.00 / 1.00 |
+| gap 0.025 | 0.46 / 0.47 | 0.71 / 0.71 | 0.63 / 0.60 | 0.74 / 0.71 |
+| gap 0.05 | 0.63 / 0.59 | 0.94 / 0.92 | 0.80 / 0.80 | 0.94 / 0.94 |
+| gap 0.2 | 0.96 / 0.89 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| 1 ping | 0.41 / 0.36 | 0.86 / 0.67 | 0.82 / 0.79 | 0.90 / 0.86 |
+| 20 pings | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| 6 agents | 0.78 / 0.79 | 0.97 / 0.98 | 0.93 / 0.90 | 0.98 / 0.97 |
+| 50 agents | 0.95 / 0.40 | 1.00 / 0.99 | 1.00 / 1.00 | 1.00 / 1.00 |
+| 20 rounds | 0.84 / 0.65 | 0.81 / 0.60 | 0.87 / 0.82 | 0.95 / 0.95 |
+| 120 rounds | 0.51 / 0.37 | 1.00 / 1.00 | 0.99 / 0.99 | 1.00 / 1.00 |
+
+**What it shows.**
+- **Standing beats pooling in every setting but one:** short horizons, where it ties or loses.
+- **The updater ties or beats both everywhere.**
+- **The problem pooling causes grows with size and time.** Pooling collapses on large dense groups (0.40 at 50 agents) and
+  over long horizons (0.37 at 120 rounds), while standing does not.
+- **Shared inquiry's trade-off.** It beats standing when time is short (20 rounds: 0.82 vs 0.60 on the complete graph), which
+  is MR's speed showing. It loses when the gap is small (0.80 vs 0.94), where dividing and sharing verdicts cost accuracy.
+- **Easy problems leave nothing to rescue** (20 pings, gap 0.2).
+
+The qualitative ordering (social protocols with hearings ≫ pooling; updater ≥ hearings) is robust across the sweep, which is
+what the Rosenstock standard asks for.

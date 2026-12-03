@@ -1,0 +1,8 @@
+[κ=2.0 random8 ] standing     q1.0: 1.00  q0.75: 1.00  q0.5: 0.98  q0.25: 0.92  q0.0: 0.94   | pooled 0.84, updater 1.00
+[κ=2.0 random8 ] standing+MR  q1.0: 0.99  q0.75: 0.98  q0.5: 0.92  q0.25: 0.82  q0.0: 0.89   | pooled 0.84, updater 1.00
+[κ=2.0 complete] standing     q1.0: 1.00  q0.75: 0.99  q0.5: 0.95  q0.25: 0.94  q0.0: 0.65   | pooled 0.72, updater 1.00
+[κ=2.0 complete] standing+MR  q1.0: 0.99  q0.75: 0.94  q0.5: 0.86  q0.25: 0.69  q0.0: 0.70   | pooled 0.72, updater 1.00
+[κ=4.0 random8 ] standing     q1.0: 0.99  q0.75: 0.98  q0.5: 0.95  q0.25: 0.86  q0.0: 0.71   | pooled 0.66, updater 1.00
+[κ=4.0 random8 ] standing+MR  q1.0: 0.99  q0.75: 0.96  q0.5: 0.90  q0.25: 0.73  q0.0: 0.68   | pooled 0.66, updater 1.00
+[κ=4.0 complete] standing     q1.0: 0.94  q0.75: 0.94  q0.5: 0.89  q0.25: 0.85  q0.0: 0.51   | pooled 0.48, updater 1.00
+[κ=4.0 complete] standing+MR  q1.0: 0.97  q0.75: 0.96  q0.5: 0.84  q0.25: 0.72  q0.0: 0.48   | pooled 0.48, updater 1.00

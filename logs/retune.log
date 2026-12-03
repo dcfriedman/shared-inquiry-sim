@@ -1,0 +1,9 @@
+[contacts κ=1] pooled: 0.83 {} | standing: 1.00 {'h': 3, 'omega': 0.5} | standing+MR: 0.99 {'h': 3, 'omega': 1.0, 'mr': True} | sophisticated: 1.00 {'soph_k': 0.25}
+[contacts κ=2] pooled: 0.67 {} | standing: 0.99 {'h': 1, 'omega': 0.0} | standing+MR: 1.00 {'h': 3, 'omega': 0.5, 'mr': True} | sophisticated: 1.00 {'soph_k': 0.25}
+[contacts κ=4] pooled: 0.48 {} | standing: 0.99 {'h': 2, 'omega': 0.5} | standing+MR: 0.98 {'h': 2, 'omega': 0.5, 'mr': True} | sophisticated: 1.00 {'soph_k': 0.25}
+[contacts κ=8] pooled: 0.39 {} | standing: 1.00 {'h': 2, 'omega': 0.5} | standing+MR: 0.99 {'h': 2, 'omega': 0.5, 'mr': True} | sophisticated: 0.99 {'soph_k': 0.25}
+[contacts κ=16] pooled: 0.34 {} | standing: 0.98 {'h': 1, 'omega': 0.0} | standing+MR: 0.97 {'h': 2, 'omega': 1.0, 'mr': True} | sophisticated: 0.97 {'soph_k': 0.25}
+[contacts κ=32] pooled: 0.30 {} | standing: 0.99 {'h': 1, 'omega': 0.5} | standing+MR: 0.96 {'h': 1, 'omega': 0.5, 'mr': True} | sophisticated: 0.87 {'soph_k': 0.25}
+[estimate κ=16] pooled: 0.97 {} | standing: 1.00 {'h': 2, 'omega': 0.0} | standing+MR: 0.99 {'h': 3, 'omega': 0.5, 'mr': True} | sophisticated: 1.00 {'soph_k': 0.25}
+[estimate κ=32] pooled: 0.91 {} | standing: 0.98 {'h': 1, 'omega': 0.0} | standing+MR: 0.99 {'h': 3, 'omega': 0.0, 'mr': True} | sophisticated: 1.00 {'soph_k': 0.25}
+[estimate κ=64] pooled: 0.79 {} | standing: 0.99 {'h': 2, 'omega': 0.5} | standing+MR: 0.99 {'h': 2, 'omega': 0.5, 'mr': True} | sophisticated: 0.98 {'soph_k': 0.25}

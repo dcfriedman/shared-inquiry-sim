@@ -1,0 +1,71 @@
+kappa,rewire_every,protocol,team
+2.0,0,pooled,0.86
+2.0,0,standing,1.0
+2.0,0,standing+MR,0.995
+2.0,0,idealized updater,1.0
+2.0,0,"realistic, map never updated",0.9975
+2.0,0,"realistic, map lag 5",0.9975
+2.0,0,"realistic, map current",0.9975
+2.0,20,pooled,0.84
+2.0,20,standing,1.0
+2.0,20,standing+MR,0.995
+2.0,20,idealized updater,1.0
+2.0,20,"realistic, map never updated",0.9975
+2.0,20,"realistic, map lag 5",1.0
+2.0,20,"realistic, map current",1.0
+2.0,10,pooled,0.8425
+2.0,10,standing,1.0
+2.0,10,standing+MR,0.9875
+2.0,10,idealized updater,1.0
+2.0,10,"realistic, map never updated",1.0
+2.0,10,"realistic, map lag 5",1.0
+2.0,10,"realistic, map current",1.0
+2.0,5,pooled,0.8275
+2.0,5,standing,1.0
+2.0,5,standing+MR,0.985
+2.0,5,idealized updater,1.0
+2.0,5,"realistic, map never updated",0.9975
+2.0,5,"realistic, map lag 5",1.0
+2.0,5,"realistic, map current",0.995
+2.0,2,pooled,0.86
+2.0,2,standing,0.9975
+2.0,2,standing+MR,0.9975
+2.0,2,idealized updater,1.0
+2.0,2,"realistic, map never updated",0.9975
+2.0,2,"realistic, map lag 5",1.0
+2.0,2,"realistic, map current",0.9975
+4.0,0,pooled,0.6775
+4.0,0,standing,0.985
+4.0,0,standing+MR,0.9875
+4.0,0,idealized updater,1.0
+4.0,0,"realistic, map never updated",0.9825
+4.0,0,"realistic, map lag 5",0.9825
+4.0,0,"realistic, map current",0.9825
+4.0,20,pooled,0.6525
+4.0,20,standing,0.9825
+4.0,20,standing+MR,0.9875
+4.0,20,idealized updater,1.0
+4.0,20,"realistic, map never updated",0.98
+4.0,20,"realistic, map lag 5",0.985
+4.0,20,"realistic, map current",0.99
+4.0,10,pooled,0.6475
+4.0,10,standing,0.9975
+4.0,10,standing+MR,0.9975
+4.0,10,idealized updater,1.0
+4.0,10,"realistic, map never updated",0.98
+4.0,10,"realistic, map lag 5",0.9925
+4.0,10,"realistic, map current",0.985
+4.0,5,pooled,0.66
+4.0,5,standing,0.9875
+4.0,5,standing+MR,0.995
+4.0,5,idealized updater,1.0
+4.0,5,"realistic, map never updated",0.9775
+4.0,5,"realistic, map lag 5",0.985
+4.0,5,"realistic, map current",0.99
+4.0,2,pooled,0.7
+4.0,2,standing,0.9875
+4.0,2,standing+MR,0.9925
+4.0,2,idealized updater,1.0
+4.0,2,"realistic, map never updated",0.9925
+4.0,2,"realistic, map lag 5",0.9975
+4.0,2,"realistic, map current",0.9875
