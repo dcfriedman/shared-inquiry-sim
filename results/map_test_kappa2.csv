@@ -1,0 +1,81 @@
+kappa,level,condition,protocol,team,se,median_time
+2.0,medium,true map,pooled,0.8216666666666667,0.015627462768875586,6.0
+2.0,medium,true map,standing,1.0,0.0,19.0
+2.0,medium,true map,standing+MR,0.9866666666666667,0.004682512779045663,14.0
+2.0,medium,true map,idealized updater,1.0,0.0,9.0
+2.0,medium,true map,realistic updater,1.0,0.0,15.0
+2.0,medium,half the links known,pooled,0.8216666666666667,0.015627462768875586,6.0
+2.0,medium,half the links known,standing,1.0,0.0,19.0
+2.0,medium,half the links known,standing+MR,0.9866666666666667,0.004682512779045663,14.0
+2.0,medium,half the links known,idealized updater,1.0,0.0,9.0
+2.0,medium,half the links known,realistic updater,0.985,0.004962358310319802,14.0
+2.0,medium,a quarter known,pooled,0.8216666666666667,0.015627462768875586,6.0
+2.0,medium,a quarter known,standing,1.0,0.0,19.0
+2.0,medium,a quarter known,standing+MR,0.9866666666666667,0.004682512779045663,14.0
+2.0,medium,a quarter known,idealized updater,1.0,0.0,9.0
+2.0,medium,a quarter known,realistic updater,0.8966666666666666,0.012426822841174086,10.0
+2.0,medium,no map,pooled,0.8216666666666667,0.015627462768875586,6.0
+2.0,medium,no map,standing,1.0,0.0,19.0
+2.0,medium,no map,standing+MR,0.9866666666666667,0.004682512779045663,14.0
+2.0,medium,no map,idealized updater,1.0,0.0,9.0
+2.0,medium,no map,realistic updater,0.8216666666666667,0.015627462768875586,6.0
+2.0,medium,half the map wrong,pooled,0.8216666666666667,0.015627462768875586,6.0
+2.0,medium,half the map wrong,standing,1.0,0.0,19.0
+2.0,medium,half the map wrong,standing+MR,0.9866666666666667,0.004682512779045663,14.0
+2.0,medium,half the map wrong,idealized updater,1.0,0.0,9.0
+2.0,medium,half the map wrong,realistic updater,0.995,0.002879525423861833,19.0
+2.0,medium,network rewires every 10 rounds,pooled,0.825,0.015512092057488573,6.0
+2.0,medium,network rewires every 10 rounds,standing,0.9983333333333333,0.0016652771985913182,20.0
+2.0,medium,network rewires every 10 rounds,standing+MR,0.9916666666666667,0.0037112192266353858,15.0
+2.0,medium,network rewires every 10 rounds,idealized updater,1.0,0.0,9.0
+2.0,medium,network rewires every 10 rounds,realistic updater,0.9916666666666667,0.0037112192266353858,18.0
+2.0,medium,"30 agents, true map",pooled,0.925,0.010752906583803283,4.0
+2.0,medium,"30 agents, true map",standing,1.0,0.0,13.0
+2.0,medium,"30 agents, true map",standing+MR,1.0,0.0,9.0
+2.0,medium,"30 agents, true map",idealized updater,1.0,0.0,5.0
+2.0,medium,"30 agents, true map",realistic updater,1.0,0.0,8.0
+2.0,medium,"30 agents, half known",pooled,0.925,0.010752906583803283,4.0
+2.0,medium,"30 agents, half known",standing,1.0,0.0,13.0
+2.0,medium,"30 agents, half known",standing+MR,1.0,0.0,9.0
+2.0,medium,"30 agents, half known",idealized updater,1.0,0.0,5.0
+2.0,medium,"30 agents, half known",realistic updater,0.9966666666666667,0.0023530909538385966,8.0
+2.0,hard,true map,pooled,0.8516666666666667,0.014510373045718913,8.0
+2.0,hard,true map,standing,0.9816666666666667,0.005476802933315235,20.0
+2.0,hard,true map,standing+MR,0.9566666666666667,0.008312195413522988,14.0
+2.0,hard,true map,idealized updater,0.995,0.002879525423861833,14.0
+2.0,hard,true map,realistic updater,0.995,0.0028795254238618328,18.0
+2.0,hard,half the links known,pooled,0.8516666666666667,0.014510373045718913,8.0
+2.0,hard,half the links known,standing,0.9816666666666667,0.005476802933315235,20.0
+2.0,hard,half the links known,standing+MR,0.9566666666666667,0.008312195413522988,14.0
+2.0,hard,half the links known,idealized updater,0.995,0.002879525423861833,14.0
+2.0,hard,half the links known,realistic updater,0.9766666666666667,0.006162911769730399,20.0
+2.0,hard,a quarter known,pooled,0.8516666666666667,0.014510373045718913,8.0
+2.0,hard,a quarter known,standing,0.9816666666666667,0.005476802933315235,20.0
+2.0,hard,a quarter known,standing+MR,0.9566666666666667,0.008312195413522988,14.0
+2.0,hard,a quarter known,idealized updater,0.995,0.002879525423861833,14.0
+2.0,hard,a quarter known,realistic updater,0.915,0.011385297536735702,13.0
+2.0,hard,no map,pooled,0.8516666666666667,0.014510373045718913,8.0
+2.0,hard,no map,standing,0.9816666666666667,0.005476802933315235,20.0
+2.0,hard,no map,standing+MR,0.9566666666666667,0.008312195413522988,14.0
+2.0,hard,no map,idealized updater,0.995,0.002879525423861833,14.0
+2.0,hard,no map,realistic updater,0.8516666666666667,0.014510373045718913,8.0
+2.0,hard,half the map wrong,pooled,0.8516666666666667,0.014510373045718913,8.0
+2.0,hard,half the map wrong,standing,0.9816666666666667,0.005476802933315235,20.0
+2.0,hard,half the map wrong,standing+MR,0.9566666666666667,0.008312195413522988,14.0
+2.0,hard,half the map wrong,idealized updater,0.995,0.002879525423861833,14.0
+2.0,hard,half the map wrong,realistic updater,0.9866666666666667,0.004682512779045663,25.0
+2.0,hard,network rewires every 10 rounds,pooled,0.835,0.01515338246069174,8.0
+2.0,hard,network rewires every 10 rounds,standing,0.985,0.004962358310319802,20.0
+2.0,hard,network rewires every 10 rounds,standing+MR,0.9633333333333334,0.007672702937711741,15.0
+2.0,hard,network rewires every 10 rounds,idealized updater,0.9916666666666667,0.0037112192266353853,14.0
+2.0,hard,network rewires every 10 rounds,realistic updater,0.9933333333333333,0.003322203641716901,22.0
+2.0,hard,"30 agents, true map",pooled,0.9616666666666667,0.007838355364157383,6.0
+2.0,hard,"30 agents, true map",standing,0.9966666666666667,0.0023530909538385966,10.0
+2.0,hard,"30 agents, true map",standing+MR,0.995,0.0028795254238618328,9.0
+2.0,hard,"30 agents, true map",idealized updater,1.0,0.0,9.0
+2.0,hard,"30 agents, true map",realistic updater,1.0,0.0,11.0
+2.0,hard,"30 agents, half known",pooled,0.9616666666666667,0.007838355364157383,6.0
+2.0,hard,"30 agents, half known",standing,0.9966666666666667,0.0023530909538385966,10.0
+2.0,hard,"30 agents, half known",standing+MR,0.995,0.0028795254238618328,9.0
+2.0,hard,"30 agents, half known",idealized updater,1.0,0.0,9.0
+2.0,hard,"30 agents, half known",realistic updater,0.9916666666666667,0.0037112192266353858,12.0

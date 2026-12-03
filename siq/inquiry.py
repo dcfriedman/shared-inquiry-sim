@@ -73,6 +73,12 @@ class IParams(bs.Params):
                                 #   threshold becomes 1 - (1 - s_thresh) * hint_factor
     want_sweeps: int = 2        # Harman/hard gate: evidence on an unreadable sector counts as in hand after this many
                                 #   sweeps' worth of a neighbour's pings
+    # ---- map test: what the realistic updater knows about the network ----
+    map_keep: float = 1.0       # share of true links the realistic updater knows about
+    map_false: float = 0.0      # false links added to its map, as a share of the number of true links
+    rewire_every: int = 0       # if > 0, the actual network is redrawn (same mean degree) every this many rounds;
+                                #   the updater's map stays the initial network
+    rewire_k: int = 8
     debug: bool = False
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
@@ -123,6 +129,17 @@ def run(A, p: IParams, R=1000, seed=0):
     N = p.N
     eye = np.eye(N)
     off = A - eye                                                   # neighbours, not self
+    # the realistic updater's map of the network: some true links dropped, some false ones added
+    mrng = np.random.default_rng(seed + 991)
+    iu = np.triu_indices(N, 1)
+    true_e = off[iu] > 0
+    keep = true_e & (mrng.random(true_e.shape) < p.map_keep)
+    n_false = int(round(p.map_false * true_e.sum()))
+    cand = np.where(~true_e)[0]
+    add = np.zeros_like(true_e)
+    if n_false > 0 and len(cand) > 0:
+        add[mrng.choice(cand, min(n_false, len(cand)), replace=False)] = True
+    map_off = np.zeros((N, N)); map_off[iu] = (keep | add).astype(float); map_off = map_off + map_off.T
     kind = bs.draw_layout(R, rng)
     rates = bs.mean_rates(kind, p)
     prize = np.argmax(kind == 2, axis=1)
@@ -170,6 +187,10 @@ def run(A, p: IParams, R=1000, seed=0):
     budget = np.zeros(R)                                     # sweeps actually made (agent-rounds) plus asks
     settle_round = np.full((R, N), p.T)
     for t in range(p.T):
+        if p.rewire_every and t > 0 and t % p.rewire_every == 0:
+            from . import graphs as _g
+            A = _g.random_regular(N, p.rewire_k, seed=int(mrng.integers(1 << 30)))
+            off = A - eye
         lead = bs.leads_of(alpha, beta, rng)
         lead = np.where(settled, answer, lead)               # a settled agent's answer is fixed
         lead_hist[t] = lead
@@ -498,7 +519,7 @@ def run(A, p: IParams, R=1000, seed=0):
             # (the partner may simply have copied them): weight 1 / (1 + k_j)
             prev_oh = np.zeros((R, N, S)); np.put_along_axis(prev_oh, np.where(prev_lead >= 0, prev_lead, 0)[..., None], 1.0, axis=2)
             prev_oh *= (prev_lead >= 0)[..., None]
-            k = np.einsum("jm,rms->rjs", off, prev_oh)                                    # j's neighbours on s, last round
+            k = np.einsum("jm,rms->rjs", map_off, prev_oh)                                # j's neighbours (per its map)
             kj = np.take_along_axis(k, lead[..., None], 2)[..., 0]                        # ... on j's current claim
             w = w * (1.0 / (1.0 + kj))[:, None, :] * p.soph_k
             pseudo = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * conf[..., None])
