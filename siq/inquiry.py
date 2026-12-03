@@ -167,6 +167,9 @@ def run(A, p: IParams, R=1000, seed=0):
         readable = np.ones((N, S), bool)
     own_a = np.zeros((R, N, S)); own_b = np.zeros((R, N, S))     # counts from the agent's own sweeps
     recv_a = np.zeros((R, N, S)); recv_b = np.zeros((R, N, S))   # counts obtained by asking a partner (split evidence)
+    # hard gate under shared evidence: each agent's latest copy of each neighbour's own data, and when it last asked
+    rep_a = np.zeros((R, N, N, S)); rep_b = np.zeros((R, N, N, S))
+    asked_t = np.full((R, N, N), -1)
     alpha_d, beta_d = alpha.copy(), beta.copy()             # evidence from data only (no pseudo-contacts)
     pseudo_acc = np.zeros((R, N, S))                        # accumulated, decaying pseudo-contacts from claims
     pseudo_acc_b = np.zeros((R, N, S))                      # ... and pseudo-misses (claim_entry="pings")
@@ -298,8 +301,16 @@ def run(A, p: IParams, R=1000, seed=0):
                 owed |= pend & ready[:, :, None]
             if p.settle == "unanimity":
                 block |= disagree.any(axis=2)
+            if p.settle == "hard" and not p.split:
+                # closure only when nothing is outstanding: every neighbour's evidence is in hand (free data: always;
+                # otherwise asked for since the last hear_every rounds) and no live claim disagrees
+                if p.regime != "data":
+                    deg = (off > 0).sum(axis=1)                                         # (N,)
+                    stale = ((asked_t < 0) | (asked_t < t - deg[None, :, None])) & (off[None] > 0)
+                    block |= stale.any(axis=2)
+                block |= disagree.any(axis=2)
             go_settle = ready & ~block & ~settled
-            if p.settle == "hard":
+            if p.settle == "hard" and p.split:
                 go_settle = ~block & ~settled                  # closure by protocol: only when nothing is outstanding
             settle_round = np.where(go_settle, t, settle_round)
             answer = np.where(go_settle, lead, answer)
@@ -509,6 +520,21 @@ def run(A, p: IParams, R=1000, seed=0):
                 arr[rr_, ii, sct] += d
             read[rr_, ii, sct] += np.where(has, p.h, 0)
             stats["asks"] = stats.get("asks", 0.0) + has.sum() / R
+
+        if p.settle == "hard" and not p.split and p.regime != "data":
+            # ask the neighbour asked least recently for its own data on every sector; the reply replaces the last one
+            cand = np.where(off[None] > 0, asked_t, 10 ** 9).astype(float) + rng.random((R, N, N)) * 1e-3
+            jq = np.argmin(cand, axis=2)                                                        # (R, N)
+            go_ask = ~settled
+            rr3 = np.arange(R)[:, None].repeat(N, 1); ii3 = np.arange(N)[None, :].repeat(R, 0)
+            new_a = own_a[rr3, jq]; new_b = own_b[rr3, jq]                                     # (R, N, S)
+            da = np.where(go_ask[..., None], new_a - rep_a[rr3, ii3, jq], 0)
+            db = np.where(go_ask[..., None], new_b - rep_b[rr3, ii3, jq], 0)
+            rep_a[rr3, ii3, jq] += da; rep_b[rr3, ii3, jq] += db
+            alpha += da; alpha_d += da; beta += db; beta_d += db
+            asked_t[rr3, ii3, jq] = np.where(go_ask, t, asked_t[rr3, ii3, jq])
+            budget += go_ask.sum(axis=1) * 0.2
+            stats["asks"] = stats.get("asks", 0.0) + go_ask.sum() / R
 
         # claims: equal weight, or reputation-weighted
         w = W_claim * 1.0

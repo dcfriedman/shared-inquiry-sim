@@ -106,3 +106,24 @@ updater. But the size of the bottleneck regime depends on reading claims as over
 sector look better than the claimer's own evidence warrants. So the paper's claim must be conditional: *where* testimony
 carries conclusions that outrun their grounds (as Zollman-style models assume and as the cascade literature suggests),
 standing and SI defuse it.
+
+## 7. H7 with the corrected hard gate (`results/h7_hardgate.csv`)
+Old hard gate: settled once no disagreeing claim was unheard (too early, 0.73–0.78). Corrected: an agent settles only when it
+is confident, no live claim disagrees, and it holds every neighbour's evidence. Under free data it holds it already. Otherwise
+it asks one neighbour per round for its data on every sector (cost 0.2 sweeps) and needs a reply from each neighbour within
+the last *degree* rounds. Shared evidence, medium level, team correct / budget:
+
+| | threshold | Harman gate | hard gate |
+|---|---|---|---|
+| free data, complete: pooled | 0.90 / 0.41 | 0.91 / 0.44 | 0.91 / 0.46 |
+| free data, complete: standing | 0.94 / 0.36 | 0.92 / 0.38 | 0.94 / 0.36 |
+| claims, complete: pooled | 0.66 / 0.48 | 0.65 / 0.50 | 0.83 / 0.32 |
+| claims, complete: standing | 0.81 / 0.38 | 0.89 / 0.42 | 0.97 / 0.31 |
+| claims, complete: updater | 0.95 / 0.89 | 0.99 / 0.91 | 1.00 / 0.36 |
+
+**What it shows.** Under free data the hard gate costs little more than the Harman gate: the predicted waste is real but small
+(budget 0.46 vs 0.44 for pooling). Under claims the hard gate *wins* on accuracy and budget. The reason is that its asks are a
+data channel: an agent that collects every neighbour's raw counts has left the claims regime. This is the E10 lesson again (the
+currency matters), not a vindication of closure-by-protocol. H7 as stated (the hard gate wastes budget under shared evidence)
+gets only weak support. The fair comparison under claims would charge a full data dump at its real cost, which is a free
+parameter (sensitivity to be run).
