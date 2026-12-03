@@ -1,0 +1,37 @@
+[equally reliable] pooled uptake                    inclusive                            random8: members 0.03 team 0.01 budget 1.06  complete: members 0.00 team 0.00 budget 1.00  {'s_thresh': 0.95}
+[equally reliable] pooled uptake                    track-record-gated                   random8: members 0.03 team 0.01 budget 1.04  complete: members 0.00 team 0.00 budget 1.00  {'s_thresh': 0.95}
+[equally reliable] pooled uptake                    VOI-targeted (tuned for accuracy)    random8: members 0.03 team 0.01 budget 0.82  complete: members 0.00 team 0.00 budget 0.72  {'s_thresh': 0.99, 'voi_p': 0.2}
+[equally reliable] pooled uptake                    VOI-targeted (tuned for efficiency)  random8: members 0.02 team 0.01 budget 0.56  complete: members 0.00 team 0.00 budget 0.52  {'s_thresh': 0.95, 'voi_p': 0.3}
+[equally reliable] count-once uptake                inclusive                            random8: members 0.58 team 0.71 budget 0.96  complete: members 0.56 team 0.62 budget 0.88  {'s_thresh': 0.8}
+[equally reliable] count-once uptake                track-record-gated                   random8: members 0.59 team 0.70 budget 1.07  complete: members 0.56 team 0.63 budget 1.04  {'s_thresh': 0.95}
+[equally reliable] count-once uptake                VOI-targeted (tuned for accuracy)    random8: members 0.64 team 0.82 budget 1.10  complete: members 0.62 team 0.69 budget 1.05  {'s_thresh': 0.9, 'voi_p': 0.02}
+[equally reliable] count-once uptake                VOI-targeted (tuned for efficiency)  random8: members 0.52 team 0.60 budget 0.88  complete: members 0.51 team 0.55 budget 0.82  {'s_thresh': 0.9, 'voi_p': 0.2}
+[equally reliable] hearings (standing)              inclusive                            random8: members 0.56 team 0.72 budget 0.98  complete: members 0.52 team 0.58 budget 0.88  {'s_thresh': 0.99}
+[equally reliable] hearings (standing)              track-record-gated                   random8: members 0.52 team 0.65 budget 0.93  complete: members 0.51 team 0.57 budget 0.87  {'s_thresh': 0.99}
+[equally reliable] hearings (standing)              VOI-targeted (tuned for accuracy)    random8: members 0.54 team 0.71 budget 0.97  complete: members 0.54 team 0.62 budget 0.86  {'s_thresh': 0.99, 'voi_p': 0.05}
+[equally reliable] hearings (standing)              VOI-targeted (tuned for efficiency)  random8: members 0.38 team 0.35 budget 0.43  complete: members 0.33 team 0.28 budget 0.35  {'s_thresh': 0.95, 'voi_p': 0.3}
+[equally reliable] hearings + MR (shared inquiry)   inclusive                            random8: members 0.52 team 0.63 budget 0.94  complete: members 0.49 team 0.56 budget 0.86  {'s_thresh': 0.9}
+[equally reliable] hearings + MR (shared inquiry)   track-record-gated                   random8: members 0.50 team 0.63 budget 0.98  complete: members 0.51 team 0.58 budget 0.92  {'s_thresh': 0.99}
+[equally reliable] hearings + MR (shared inquiry)   VOI-targeted (tuned for accuracy)    random8: members 0.55 team 0.68 budget 0.99  complete: members 0.52 team 0.60 budget 0.88  {'s_thresh': 0.99, 'voi_p': 0.05}
+[equally reliable] hearings + MR (shared inquiry)   VOI-targeted (tuned for efficiency)  random8: members 0.37 team 0.35 budget 0.44  complete: members 0.33 team 0.29 budget 0.37  {'s_thresh': 0.9, 'voi_p': 0.3}
+[mixed reliability] pooled uptake                    inclusive                            random8: members 0.03 team 0.01 budget 1.09  complete: members 0.00 team 0.00 budget 1.01  {'s_thresh': 0.99}
+[mixed reliability] pooled uptake                    track-record-gated                   random8: members 0.02 team 0.01 budget 1.04  complete: members 0.00 team 0.00 budget 1.00  {'s_thresh': 0.8}
+[mixed reliability] pooled uptake                    VOI-targeted (tuned for accuracy)    random8: members 0.04 team 0.01 budget 1.00  complete: members 0.00 team 0.00 budget 0.90  {'s_thresh': 0.99, 'voi_p': 0.1}
+[mixed reliability] pooled uptake                    VOI-targeted (tuned for efficiency)  random8: members 0.03 team 0.01 budget 0.62  complete: members 0.00 team 0.00 budget 0.53  {'s_thresh': 0.99, 'voi_p': 0.3}
+[mixed reliability] count-once uptake                inclusive                            random8: members 0.61 team 0.72 budget 1.04  complete: members 0.58 team 0.64 budget 0.98  {'s_thresh': 0.9}
+[mixed reliability] count-once uptake                track-record-gated                   random8: members 0.58 team 0.68 budget 1.07  complete: members 0.54 team 0.61 budget 1.04  {'s_thresh': 0.95}
+[mixed reliability] count-once uptake                VOI-targeted (tuned for accuracy)    random8: members 0.63 team 0.80 budget 1.12  complete: members 0.61 team 0.69 budget 1.09  {'s_thresh': 0.95, 'voi_p': 0.02}
+[mixed reliability] count-once uptake                VOI-targeted (tuned for efficiency)  random8: members 0.53 team 0.64 budget 0.88  complete: members 0.51 team 0.54 budget 0.83  {'s_thresh': 0.9, 'voi_p': 0.2}
+[mixed reliability] hearings (standing)              inclusive                            random8: members 0.55 team 0.71 budget 0.98  complete: members 0.52 team 0.60 budget 0.88  {'s_thresh': 0.99}
+[mixed reliability] hearings (standing)              track-record-gated                   random8: members 0.53 team 0.69 budget 0.94  complete: members 0.50 team 0.57 budget 0.87  {'s_thresh': 0.99}
+[mixed reliability] hearings (standing)              VOI-targeted (tuned for accuracy)    random8: members 0.58 team 0.79 budget 1.06  complete: members 0.56 team 0.67 budget 0.98  {'s_thresh': 0.99, 'voi_p': 0.02}
+[mixed reliability] hearings (standing)              VOI-targeted (tuned for efficiency)  random8: members 0.39 team 0.37 budget 0.44  complete: members 0.33 team 0.29 budget 0.37  {'s_thresh': 0.95, 'voi_p': 0.3}
+[mixed reliability] hearings + MR (shared inquiry)   inclusive                            random8: members 0.55 team 0.73 budget 1.01  complete: members 0.50 team 0.58 budget 0.89  {'s_thresh': 0.99}
+[mixed reliability] hearings + MR (shared inquiry)   track-record-gated                   random8: members 0.50 team 0.64 budget 0.93  complete: members 0.48 team 0.57 budget 0.89  {'s_thresh': 0.95}
+[mixed reliability] hearings + MR (shared inquiry)   VOI-targeted (tuned for accuracy)    random8: members 0.55 team 0.72 budget 1.06  complete: members 0.53 team 0.64 budget 0.97  {'s_thresh': 0.95, 'voi_p': 0.02}
+[mixed reliability] hearings + MR (shared inquiry)   VOI-targeted (tuned for efficiency)  random8: members 0.39 team 0.40 budget 0.48  complete: members 0.37 team 0.38 budget 0.37  {'s_thresh': 0.95, 'voi_p': 0.3}
+Traceback (most recent call last):
+  File "/home/claude/shared-inquiry-sim/scripts/s10_consult.py", line 26, in <module>
+    w = csv.DictWriter(open("results/s10_consult.csv", "w", newline=""), fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/s10_consult.csv'

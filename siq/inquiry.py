@@ -87,6 +87,20 @@ class IParams(bs.Params):
                                 #   rewire (-1 = never; its map stays the initial network)
     overclaim_share: float = 0.0  # with claim_entry="estimate": this share of agents overclaim (their claims enter as
                                   #   pseudo-contacts, i.e. as an estimate of 1); hearers don't know who they are
+    # ---- general-interest variants (stage 10) ----
+    consult_scope: str = "all"    # whom a settling agent must consult about evidence it lacks (split evidence):
+                                  #   "all" (inclusive: every partner positioned to hold it), "record" (only partners whose
+                                  #   track record is at or above the median; others' evidence is presumed low-impact),
+                                  #   "voi" (only where its own estimate puts P(the sector beats its answer) >= voi_p)
+    voi_p: float = 0.1
+    coverage: str = "given"       # how an agent knows which partners hold evidence it lacks: "given" (it knows who can
+                                  #   observe what), "announced" (it learns from partners' announced plans; needs mr),
+                                  #   "silence" (it assumes a partner holding important evidence would be claiming it)
+    assert_norm: str = ""         # with claim_entry="estimate": when a claim is asserted as a conclusion (enters as
+                                  #   certainty) rather than as the speaker's estimate: "free" (always), "confident"
+                                  #   (once confidence >= s_thresh), "committed" (only once settled under the gate)
+    live_block_all: bool = False  # closure blocked by every live disagreeing claim until tested or defeated (testimony
+                                  #   as agenda-setting), not only by medium/high-confidence ones
     hear_quality: float = 1.0   # share of agents whose hearings are real checks; the rest rubber-stamp: their hearings
                                 #   are marked done but the claim keeps counting at full weight
     stubborn: int = 0           # this many agents always claim the same Decoy at high confidence, whatever they find
@@ -213,7 +227,8 @@ def run(A, p: IParams, R=1000, seed=0):
     budget = np.zeros(R)                                     # sweeps actually made (agent-rounds) plus asks
     settle_round = np.full((R, N), p.T)
     real_check = rng.random((R, N)) < p.hear_quality
-    overclaimer = rng.random((R, N)) < p.overclaim_share               # (R, i): i's hearings are real checks
+    overclaimer = rng.random((R, N)) < p.overclaim_share
+    known_cover = np.zeros((R, N, S), bool)                     # coverage="announced": i has heard a neighbour plan s               # (R, i): i's hearings are real checks
     map_due = []                                                   # (round, new map) pending for the realistic updater
     for t in range(p.T):
         if p.rewire_every and t > 0 and t % p.rewire_every == 0:
@@ -294,9 +309,19 @@ def run(A, p: IParams, R=1000, seed=0):
                     # less evidence than that neighbour has gathered; high-impact if it is the lead or could overtake it
                     # reasonable anticipation: a neighbour who can read a sector the agent cannot will hold evidence
                     # on it; that evidence is outstanding until the agent has want_sweeps sweeps' worth of it
-                    nb_can = np.einsum("ij,js->is", off, readable.astype(float)) > 0             # (N, S)
+                    elig = np.broadcast_to(off[None] > 0, (R, N, N))
+                    if p.consult_scope == "record":
+                        rec_m = np.where(off[None] > 0, record, np.nan)
+                        med_r = np.nanmedian(rec_m, axis=2, keepdims=True)
+                        elig = elig & (record >= med_r)
+                    nb_can = np.einsum("rij,js->ris", elig.astype(float), readable.astype(float)) > 0   # (R, N, S)
+                    if p.coverage == "announced":
+                        nb_can &= known_cover
+                    elif p.coverage == "silence":
+                        oh_lead = np.zeros((R, N, S)); np.put_along_axis(oh_lead, lead[..., None], 1.0, axis=2)
+                        nb_can &= np.einsum("rij,rjs->ris", elig.astype(float), oh_lead * readable[None]) > 0
                     have = recv_a + recv_b
-                    outstanding = (~readable[None]) & nb_can[None] & (have < p.want_sweeps * p.n)
+                    outstanding = (~readable[None]) & nb_can & (have < p.want_sweeps * p.n)
                     if p.settle == "harman":
                         # high-impact: plausible evidence could overturn the answer (upper 2-sd bound reaches the
                         # lead's expected rate), or it bears on the lead itself
@@ -304,13 +329,19 @@ def run(A, p: IParams, R=1000, seed=0):
                         md = alpha_d / (alpha_d + beta_d)
                         sd_d = np.sqrt(alpha_d * beta_d / ((alpha_d + beta_d) ** 2 * (alpha_d + beta_d + 1)))
                         lead_md = np.take_along_axis(md, lead[..., None], 2)
-                        hi = (md + 2 * sd_d >= lead_md)
+                        if p.consult_scope == "voi":
+                            from scipy.stats import norm as _nrm
+                            sd_l = np.take_along_axis(sd_d, lead[..., None], 2)
+                            pbeat = _nrm.cdf((md - lead_md) / np.sqrt(sd_d ** 2 + sd_l ** 2 + 1e-12))
+                            hi = pbeat >= p.voi_p
+                        else:
+                            hi = (md + 2 * sd_d >= lead_md)
                         np.put_along_axis(hi, lead[..., None], True, axis=2)
                         outstanding &= hi
                     need_ask = outstanding
                     block |= outstanding.any(axis=2)
                 # disagreeing live claims at medium/high confidence that are unheard also block (and become owed)
-                claim_hi = disagree & ((conf[:, None, :] >= 2 / 3 - 1e-9) if p.settle == "harman" else True)
+                claim_hi = disagree & ((conf[:, None, :] >= 2 / 3 - 1e-9) if (p.settle == "harman" and not p.live_block_all) else True)
                 heard_now = np.take_along_axis(swept + read, np.broadcast_to(lead[:, None, :], (R, N, N)), 2) >= p.h
                 pend = claim_hi & ~heard_now
                 block |= pend.any(axis=2)
@@ -461,6 +492,9 @@ def run(A, p: IParams, R=1000, seed=0):
             busy -= lose
         budget += (~settled).sum(axis=1)
         c = sweep_agents(target, kind, p, n_eff, water_rate, rng)
+        if p.coverage == "announced" and p.mr:
+            oh_t = np.zeros((R, N, S)); np.put_along_axis(oh_t, target[..., None], 1.0, axis=2)
+            known_cover |= np.einsum("ij,rjs->ris", off, oh_t) > 0
         tt = np.zeros((R, S)); np.put_along_axis(tt, target, 1.0, axis=1)
         stats["distinct_sectors"] += tt.sum() * N / R          # divided by N*T below -> per round
         regret += ((p.theta_star - np.take_along_axis(rates, target, axis=1)) * ~settled).sum(axis=1)
@@ -517,6 +551,9 @@ def run(A, p: IParams, R=1000, seed=0):
                 has_h = need_ask.any(axis=2) & ~settled
                 rr2 = np.arange(R)[:, None].repeat(N, 1); ii2 = np.arange(N)[None, :].repeat(R, 0)
                 nb_reads = readable[:, pick_s].transpose(1, 2, 0) & (off[None] > 0)          # (R, i, j): j reads i's sector
+                if p.consult_scope == "record":
+                    rec_m2 = np.where(off[None] > 0, record, np.nan)
+                    nb_reads &= record >= np.nanmedian(rec_m2, axis=2, keepdims=True)
                 pings_j = (own_a + own_b)[rr2[..., None], np.arange(N)[None, None, :], pick_s[..., None]]   # (R, i, j)
                 jbest = np.argmax(np.where(nb_reads, pings_j, -1), axis=2)
                 na = np.where(has_h, own_a[rr2, jbest, pick_s], recv_a[rr2, ii2, pick_s])
@@ -605,6 +642,12 @@ def run(A, p: IParams, R=1000, seed=0):
                 # a claim conveys the claimer's own estimate of its lead's rate (m), as pseudo-pings at that rate
                 mj = np.take_along_axis(alpha / (alpha + beta), lead[..., None], 2)[..., 0]       # (R, j)
                 mj = np.where(overclaimer, 1.0, mj)                                              # overclaimers assert certainty
+                if p.assert_norm == "free":
+                    mj = np.ones_like(mj)
+                elif p.assert_norm == "confident":
+                    mj = np.where(pconf >= p.s_thresh, 1.0, mj)
+                elif p.assert_norm == "committed":
+                    mj = np.where(settled, 1.0, mj)
                 pa = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * (conf * mj)[..., None])
                 pb = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * (conf * (1 - mj))[..., None])
                 if p.do == "sophisticated":

@@ -354,3 +354,67 @@ distributed evidence. The strongest rival is now precisely characterized:
 
 The last is interpersonal; the first two are not. Against that rival, hearings (Directed Openness) add nothing in this model,
 and the settling norm is what any successful protocol needs.
+
+## 20. Stage 10: four general-interest tests (raw output in `results/s10_[abcd].log`)
+
+### A. Consultation scope before commitment
+Distributed evidence; threshold tuned per cell. Members right, random-8 / complete. Equally reliable partners (mixed
+reliability is within ±0.03):
+
+| uptake | inclusive | track-record-gated | VOI, tuned for accuracy | VOI, tuned for efficiency (budget) |
+|---|---|---|---|---|
+| pooled | 0.03 / 0.00 | 0.03 / 0.00 | 0.03 / 0.00 | 0.02 / 0.00 |
+| count-once | 0.58 / 0.56 | 0.59 / 0.56 | 0.64 / 0.62 | 0.52 / 0.51 (0.85) |
+| hearings | 0.56 / 0.52 | 0.52 / 0.51 | 0.54 / 0.54 | 0.38 / 0.33 (0.40) |
+| hearings + MR | 0.52 / 0.49 | 0.50 / 0.51 | 0.55 / 0.52 | 0.37 / 0.33 (0.40) |
+
+**What it shows.**
+- **The accuracy-maximizing consultation policy is (near-)inclusive.** VOI tuned for accuracy picks p = 0.02–0.05: consult
+  wherever an unexamined option has even a few percent chance of beating your answer.
+- **Gating consultation by track record never helps**, even when a third of partners are unreliable (0 to −4 points).
+- **Selective, efficiency-tuned consultation** saves budget at a cost of 6–20 points.
+- **Consultation does not rescue pooled uptake.** Echoed claims swamp the evidence the agent asks for.
+
+### B. Assertion norms and cascades
+Shared evidence; all agents commit under the settling norm. Team correct, complete graph (random-8 similar or better):
+
+| uptake, κ | estimates only | free (conclusions) | confidence-gated | commitment-gated |
+|---|---|---|---|---|
+| pooled, κ 2 medium | 1.00 | 0.69 | 0.99 | 0.98 |
+| pooled, κ 8 medium | 0.99 | 0.40 | 0.95 | 0.97 |
+| pooled, κ 8 hard | 0.98 | 0.45 | 0.93 | 0.95 |
+| hearings, κ 8 medium | 1.00 | 0.61 | 0.99 | 1.00 |
+| hearings + MR, κ 8 medium | 0.98 | 0.60 | 0.98 | 0.97 |
+| count-once, κ 8 medium | 1.00 | 0.98 (18 rounds) | 0.99 | 0.99 |
+
+**What it shows.** Cascades are a product of the assertion norm. When agents assert conclusions only after reaching high
+confidence or after committing under the settling norm, cascades almost vanish for every uptake rule, pooling included.
+Commitment-gating and confidence-gating do about equally well when evidence is shared. Count-once uptake is robust even to free
+assertion but pays in speed. With free assertion and κ 8, the hearing protocols (untuned here) fail too.
+
+### C. Coverage knowledge: how agents know whom to consult
+Distributed evidence; threshold tuned. Members right (budget), random-8 / complete:
+
+| uptake | told who observes what | learned from announced plans | inferred from silence |
+|---|---|---|---|
+| count-once (no plan sharing) | 0.58 / 0.56 (0.92) | 0.23 / 0.23 (0.80) | 0.48 / 0.47 (0.82) |
+| hearings (no plan sharing) | 0.56 / 0.52 (0.93) | 0.18 / 0.14 (0.30) | 0.44 / 0.34 (0.42) |
+| hearings + MR (plan sharing) | 0.52 / 0.49 (0.90) | **0.44 / 0.44 (0.59)** | 0.44 / 0.38 (0.45) |
+
+**What it shows.** Without being told who holds what, agents must learn it or infer it.
+- **Plan sharing makes the settling norm workable.** Agents that announce plans (MR) can satisfy the norm at about 85% of the
+  told-accuracy and two thirds of the budget.
+- **Agents without plan sharing are nearly helpless on this route.** They score 0.14–0.23 unless they fall back on inferring
+  from silence.
+- **Inference from silence is a serviceable but costly substitute** (0.34–0.48).
+- **Per unit budget, plan sharing is the most efficient way to satisfy the norm:** about 0.75 members per unit, against 0.57
+  for count-once with silence.
+
+This is Mutual Responsiveness's first substantive epistemic contribution beyond speed.
+
+### D. Testimony as agenda-setting
+A claim blocks commitment until tested or defeated, with no change to uptake. Adds nothing beyond the settling norm (within
+±0.03 everywhere). The settling norm itself is decisive under distributed evidence (count-once: 0.07 → 0.63–0.76 team) and
+nearly idle under shared evidence.
+Caveat: in these shared-evidence runs the hearing protocols use untuned parameters with settling, and fail at κ 8 (0.52–0.82),
+unlike the retuned runs without settling (section 13).
