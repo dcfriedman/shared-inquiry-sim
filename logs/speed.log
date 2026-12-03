@@ -1,0 +1,6 @@
+[κ 2] pooled: 0.70 in 6 | standing: 1.00 in 10 | standing+MR: 0.96 in 10 | updater: 1.00 in 9
+[κ 8] pooled: 0.44 in 3 | standing: 0.99 in 13 | standing+MR: 0.97 in 21 | updater: 1.00 in 8
+[κ 32] pooled: 0.37 in 3 | standing: 0.98 in 22 | standing+MR: 0.96 in 15 | updater: 1.00 in 8
+[easy: gap 0.2] pooled: 0.88 in 5 | standing: 1.00 in 7 | standing+MR: 1.00 in 6 | updater: 1.00 in 5
+[rich: 20 pings] pooled: 0.98 in 8 | standing: 1.00 in 8 | standing+MR: 0.98 in 6 | updater: 1.00 in 5
+[large: 50 agents] pooled: 0.59 in 3 | standing: 1.00 in 8 | standing+MR: 1.00 in 5 | updater: 1.00 in 6

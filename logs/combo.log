@@ -1,0 +1,14 @@
+[random8 ] isolated (no communication)              members 0.22  team 0.03  regret/agent-round 0.000  budget 0.99
+[random8 ] pooled, threshold                        members 0.00  team 0.00  regret/agent-round 0.000  budget 0.28
+[random8 ] pooled, Harman gate                      members 0.03  team 0.01  regret/agent-round 0.000  budget 1.05
+[random8 ] pure individualist (updater, threshold)  members 0.22  team 0.06  regret/agent-round 0.000  budget 0.91
+[random8 ] updater + Harman gate (hybrid)           members 0.60  team 0.74  regret/agent-round 0.000  budget 1.04
+[random8 ] standing + Harman gate                   members 0.54  team 0.69  regret/agent-round 0.000  budget 0.92
+[random8 ] shared inquiry + Harman gate             members 0.52  team 0.67  regret/agent-round 0.000  budget 0.96
+[complete] isolated (no communication)              members 0.22  team 0.03  regret/agent-round 0.000  budget 0.99
+[complete] pooled, threshold                        members 0.00  team 0.00  regret/agent-round 0.000  budget 0.14
+[complete] pooled, Harman gate                      members 0.00  team 0.00  regret/agent-round 0.000  budget 1.00
+[complete] pure individualist (updater, threshold)  members 0.24  team 0.08  regret/agent-round 0.000  budget 0.91
+[complete] updater + Harman gate (hybrid)           members 0.58  team 0.67  regret/agent-round 0.000  budget 0.98
+[complete] standing + Harman gate                   members 0.49  team 0.53  regret/agent-round 0.000  budget 0.84
+[complete] shared inquiry + Harman gate             members 0.51  team 0.61  regret/agent-round 0.000  budget 0.86

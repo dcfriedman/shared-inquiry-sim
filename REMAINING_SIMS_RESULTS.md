@@ -288,3 +288,69 @@ complete:
 
 The qualitative ordering (social protocols with hearings ≫ pooling; updater ≥ hearings) is robust across the sweep, which is
 what the Rosenstock standard asks for.
+
+## 17. The combination test: distributed evidence, no final vote, acting midstream (`results/combination_test.csv`)
+Split evidence (hidden profile with a misleading survey), claims, κ = 2, settling threshold tuned per protocol on member
+accuracy. Members right at the end / team right / share of agent-rounds acting on the Prize / budget:
+
+| | random-8 | complete |
+|---|---|---|
+| isolated | 0.22 / 0.03 / 0.20 / 0.99 | same |
+| pooled, Harman gate | 0.03 / 0.01 / 0.01 / 1.05 | 0.00 / 0.00 / 0.00 / 1.00 |
+| pure individualist (updater, threshold) | 0.22 / 0.06 / 0.19 / 0.91 | 0.24 / 0.08 / 0.21 / 0.91 |
+| updater + Harman gate (hybrid) | **0.60 / 0.74 / 0.51** / 1.04 | **0.58 / 0.67 / 0.51** / 0.98 |
+| standing + Harman gate | 0.54 / 0.69 / 0.42 / 0.92 | 0.49 / 0.53 / 0.36 / 0.84 |
+| shared inquiry + Harman gate | 0.52 / 0.67 / 0.41 / 0.96 | 0.51 / 0.61 / 0.40 / 0.86 |
+
+**What it shows.**
+- **Pure individualism fails.** Insulate-then-aggregate does no better than isolated agents (members 0.22–0.24, team
+  0.06–0.08). When evidence is distributed, the duty to ask partners for evidence that could overturn one's answer (the
+  Harman gate) is indispensable.
+- **With that duty, the hybrid beats standing and shared inquiry** on members, team and acting midstream, by 5–15 points. It
+  also spends more budget; per unit of budget, the hybrid and standing tie (about 0.58 members per unit budget for both).
+- **Standing has lower regret** (0.11–0.12 vs 0.13–0.14): it searches better sectors along the way, but ends on the Prize less
+  often.
+
+The component of shared inquiry doing the work under distributed evidence is the interpersonal settling norm, not hearings.
+
+## 18. Speed where Zollman's effect fails (`results/speed_rosenstock.csv`)
+Every protocol retuned per setting (accuracy first, ties broken by speed); complete graph. Team correct, median rounds:
+
+| setting | pooled | standing | shared inquiry | updater |
+|---|---|---|---|---|
+| κ 2 | 0.70, 6 | 1.00, 10 | 0.96, 10 | 1.00, 9 |
+| κ 8 | 0.44, 3 | 0.99, 13 | 0.97, 21 | 1.00, 8 |
+| κ 32 | 0.37, 3 | 0.98, 22 | 0.96, 15 | 1.00, 8 |
+| easy (gap 0.2) | 0.88, 5 | 1.00, 7 | 1.00, 6 | 1.00, 5 |
+| rich (20 pings) | 0.98, 8 | 1.00, 8 | 0.98, 6 | 1.00, 5 |
+| large (50 agents) | 0.59, 3 | 1.00, 8 | 1.00, 5 | 1.00, 6 |
+
+**The prediction fails.** The updater is never slower; it is the fastest or near it everywhere. The reason corrects the
+"Zollman internalized" description: the tuned updater does not turn testimony down to nothing. Its effective weight (κ times
+its testimony weight) stays roughly constant at about 0.2–0.4 as κ varies (2 × 0.18; 8 × 0.03; 32 × 0.01). It normalizes each
+claim to a fixed modest weight and counts it once. That caps redundant agreement without cutting off information, so it loses
+no speed. Standing is the protocol that slows under strong testimony (22 rounds at κ 32).
+
+## 19. Mixed speakers (`results/mixed_speakers.csv`)
+A share of agents overclaim (claims enter as certainty), the rest report estimates; hearers don't know which. Retuned per
+share. Team correct, random-8 / complete:
+
+| | none | 20% | 50% | all |
+|---|---|---|---|---|
+| κ 16: pooled | 0.99 / 0.97 | 0.62 / 0.54 | 0.46 / 0.36 | 0.43 / 0.38 |
+| κ 16: standing | 0.99 / 1.00 | 1.00 / 0.99 | 0.99 / 0.98 | 1.00 / 0.99 |
+| κ 16: shared inquiry | 0.99 / 0.97 | 0.98 / 0.98 | 0.98 / 0.97 | 0.99 / 0.97 |
+| κ 16: updater | 1.00 / 1.00 | 1.00 / 0.99 | 1.00 / 1.00 | 1.00 / 1.00 |
+
+(κ 4 is similar.) **The prediction fails.** One modest, count-once weight handles a mix of overclaimers and calibrated
+speakers as well as checking does. Even a fifth of overclaimers is enough to wreck pooling.
+
+## Summary of 17–19
+All three predictions against the individualist failed, except that pure individualism (no duty to ask) collapses under
+distributed evidence. The strongest rival is now precisely characterized:
+- **count each claim once,**
+- **at a fixed modest effective weight,**
+- **and ask partners for possibly decisive evidence before settling.**
+
+The last is interpersonal; the first two are not. Against that rival, hearings (Directed Openness) add nothing in this model,
+and the settling norm is what any successful protocol needs.

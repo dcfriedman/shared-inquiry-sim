@@ -85,6 +85,8 @@ class IParams(bs.Params):
     rewire_k: int = 8
     map_lag: int = -1           # with rewiring: the realistic updater learns the new network this many rounds after each
                                 #   rewire (-1 = never; its map stays the initial network)
+    overclaim_share: float = 0.0  # with claim_entry="estimate": this share of agents overclaim (their claims enter as
+                                  #   pseudo-contacts, i.e. as an estimate of 1); hearers don't know who they are
     hear_quality: float = 1.0   # share of agents whose hearings are real checks; the rest rubber-stamp: their hearings
                                 #   are marked done but the claim keeps counting at full weight
     stubborn: int = 0           # this many agents always claim the same Decoy at high confidence, whatever they find
@@ -210,7 +212,8 @@ def run(A, p: IParams, R=1000, seed=0):
     answer = np.zeros((R, N), dtype=int)
     budget = np.zeros(R)                                     # sweeps actually made (agent-rounds) plus asks
     settle_round = np.full((R, N), p.T)
-    real_check = rng.random((R, N)) < p.hear_quality               # (R, i): i's hearings are real checks
+    real_check = rng.random((R, N)) < p.hear_quality
+    overclaimer = rng.random((R, N)) < p.overclaim_share               # (R, i): i's hearings are real checks
     map_due = []                                                   # (round, new map) pending for the realistic updater
     for t in range(p.T):
         if p.rewire_every and t > 0 and t % p.rewire_every == 0:
@@ -601,6 +604,7 @@ def run(A, p: IParams, R=1000, seed=0):
             if p.claim_entry == "estimate":
                 # a claim conveys the claimer's own estimate of its lead's rate (m), as pseudo-pings at that rate
                 mj = np.take_along_axis(alpha / (alpha + beta), lead[..., None], 2)[..., 0]       # (R, j)
+                mj = np.where(overclaimer, 1.0, mj)                                              # overclaimers assert certainty
                 pa = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * (conf * mj)[..., None])
                 pb = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * (conf * (1 - mj))[..., None])
                 if p.do == "sophisticated":
@@ -627,6 +631,7 @@ def run(A, p: IParams, R=1000, seed=0):
     final_lead = bs.leads_of(alpha, beta, rng)
     final_lead = np.where(settled, answer, final_lead)
     out = bs.summarize(lead_hist, final_lead, kind, prize, regret, p)
+    out["acting_share"] = (lead_hist == prize[None, :, None]).mean(axis=(0, 2))   # share of agent-rounds acting on the Prize
     out["lost_discovery"] = found & ~out["correct"]
     out["stats"] = {k: v / (N * p.T) for k, v in stats.items()}    # per agent-round
     out["budget"] = budget / (N * p.T)                                # share of the full budget used
