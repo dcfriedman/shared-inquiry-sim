@@ -1,0 +1,17 @@
+kappa,uptake,graph,params,member,team,budget,acting,t_med
+2.0,pooled uptake,random8,"{'do': 'pooled', 's_thresh': 0.9}",0.8377333333333333,0.852,0.5678511111111111,0.75006,5.0
+2.0,pooled uptake,complete,"{'do': 'pooled', 's_thresh': 0.9}",0.6449333333333334,0.662,0.50494,0.5442222222222222,5.0
+2.0,count-once uptake,random8,"{'do': 'sophisticated', 'soph_k': 0.1, 's_thresh': 0.95}",0.786,0.996,0.9250355555555556,0.6167355555555555,9.0
+2.0,count-once uptake,complete,"{'do': 'sophisticated', 'soph_k': 0.1, 's_thresh': 0.95}",0.7878666666666667,0.996,0.9355600000000001,0.6152133333333334,9.5
+2.0,hearings (standing),random8,"{'do': 'standing', 'h': 2, 'omega': 0.5, 's_thresh': 0.99}",0.8101333333333335,1.0,0.9380355555555555,0.6528111111111111,11.0
+2.0,hearings (standing),complete,"{'do': 'standing', 'h': 2, 'omega': 0.5, 's_thresh': 0.99}",0.816,0.994,0.793708888888889,0.6287577777777779,14.0
+2.0,hearings + MR (shared inquiry),random8,"{'do': 'standing', 'mr': True, 'h': 2, 'omega': 0.0, 's_thresh': 0.99}",0.7197333333333333,0.996,0.9959466666666668,0.5651,15.0
+2.0,hearings + MR (shared inquiry),complete,"{'do': 'standing', 'mr': True, 'h': 2, 'omega': 0.0, 's_thresh': 0.99}",0.7205333333333335,0.988,0.989411111111111,0.5473422222222222,16.0
+8.0,pooled uptake,random8,"{'do': 'pooled', 's_thresh': 0.95}",0.5016,0.502,0.46870666666666666,0.4549844444444444,4.0
+8.0,pooled uptake,complete,"{'do': 'pooled', 's_thresh': 0.95}",0.37439999999999996,0.376,0.4187822222222222,0.3499244444444444,3.0
+8.0,count-once uptake,random8,"{'do': 'sophisticated', 'soph_k': 0.03, 's_thresh': 0.99}",0.8084,1.0,0.9833488888888889,0.6304911111111111,9.0
+8.0,count-once uptake,complete,"{'do': 'sophisticated', 'soph_k': 0.03, 's_thresh': 0.99}",0.8177333333333334,1.0,0.9873066666666667,0.637871111111111,9.0
+8.0,hearings (standing),random8,"{'do': 'standing', 'h': 1, 'omega': 0.5, 's_thresh': 0.99}",0.7450666666666668,0.958,0.6450311111111111,0.5908733333333334,12.0
+8.0,hearings (standing),complete,"{'do': 'standing', 'h': 1, 'omega': 0.5, 's_thresh': 0.99}",0.72,0.942,0.52338,0.5646555555555556,14.0
+8.0,hearings + MR (shared inquiry),random8,"{'do': 'standing', 'mr': True, 'h': 1, 'omega': 0.0, 's_thresh': 0.99}",0.6534666666666668,0.96,0.9815711111111112,0.5128466666666667,14.0
+8.0,hearings + MR (shared inquiry),complete,"{'do': 'standing', 'mr': True, 'h': 1, 'omega': 0.0, 's_thresh': 0.99}",0.6392,0.932,0.96656,0.5016266666666667,14.0

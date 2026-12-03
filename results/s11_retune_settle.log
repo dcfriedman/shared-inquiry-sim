@@ -1,0 +1,8 @@
+[κ=2.0] pooled uptake                    random8: team 0.85 members 0.84 t 5  complete: team 0.66 members 0.64 t 5  {'do': 'pooled', 's_thresh': 0.9}
+[κ=2.0] count-once uptake                random8: team 1.00 members 0.79 t 9  complete: team 1.00 members 0.79 t 10  {'do': 'sophisticated', 'soph_k': 0.1, 's_thresh': 0.95}
+[κ=2.0] hearings (standing)              random8: team 1.00 members 0.81 t 11  complete: team 0.99 members 0.82 t 14  {'do': 'standing', 'h': 2, 'omega': 0.5, 's_thresh': 0.99}
+[κ=2.0] hearings + MR (shared inquiry)   random8: team 1.00 members 0.72 t 15  complete: team 0.99 members 0.72 t 16  {'do': 'standing', 'mr': True, 'h': 2, 'omega': 0.0, 's_thresh': 0.99}
+[κ=8.0] pooled uptake                    random8: team 0.50 members 0.50 t 4  complete: team 0.38 members 0.37 t 3  {'do': 'pooled', 's_thresh': 0.95}
+[κ=8.0] count-once uptake                random8: team 1.00 members 0.81 t 9  complete: team 1.00 members 0.82 t 9  {'do': 'sophisticated', 'soph_k': 0.03, 's_thresh': 0.99}
+[κ=8.0] hearings (standing)              random8: team 0.96 members 0.75 t 12  complete: team 0.94 members 0.72 t 14  {'do': 'standing', 'h': 1, 'omega': 0.5, 's_thresh': 0.99}
+[κ=8.0] hearings + MR (shared inquiry)   random8: team 0.96 members 0.65 t 14  complete: team 0.93 members 0.64 t 14  {'do': 'standing', 'mr': True, 'h': 1, 'omega': 0.0, 's_thresh': 0.99}

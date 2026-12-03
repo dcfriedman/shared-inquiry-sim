@@ -21,6 +21,8 @@ We compare norms for each against the strongest alternatives from network episte
    - an *uptake* norm: either check a claim before relying on it, or count each claim once at a modest weight;
    - an *assertion* norm: assert a conclusion only once you are entitled to commit to it;
    - a *currency* change: exchange evidence together with what bears on its significance, rather than bare conclusions.
+
+   Once assertion and closure are governed, the uptake rule hardly matters: even plain pooling does as well as any other uptake rule.
 3. **The closure norm is the most important single ingredient when evidence is distributed.** The norm: do not commit for the group while partners may hold evidence that could overturn your answer, and consult them. Without it, every protocol does no better than isolated agents on hidden-profile problems (members right 0.07–0.24). With it, members are right 0.49–0.64 of the time.
    - The accuracy-maximizing way to apply it is to consult nearly everyone. Gating consultation by track record never helps, even with unreliable partners.
 4. **Coordination (plan sharing) has two demonstrated effects.** It makes teams faster, and it supplies the knowledge of who holds what that the closure norm needs when that knowledge is not given. It also amplifies whatever quality hearings have, good or bad.
@@ -144,7 +146,12 @@ Shared evidence, complete graph, κ = 8, medium (team correct):
 | standing | 1.00 | 0.61 | 0.99 | 1.00 |
 | count-once | 1.00 | 0.98 (slow) | 0.99 | 0.99 |
 
-Gating assertion removes cascades for every uptake rule, including plain pooling. With shared evidence, confidence-gating and commitment-gating do equally well.
+Gating assertion removes cascades for every uptake rule, including plain pooling.
+
+**Distributed evidence.**
+- Free assertion is catastrophic for pooled uptake (members 0.00) and costs every other rule 3–15 points.
+- With gated assertion plus the settling norm, pooled uptake does as well as any rule (members 0.61–0.69).
+- Commitment-gating does not beat confidence-gating even here (within ±0.04). Any entitlement gate on asserting conclusions works.
 
 ### 5.5 Coordination (Mutual Responsiveness)
 
@@ -169,7 +176,8 @@ When instrument errors are systematic, exchanging raw results converges on the e
 - **Corrections made along the way, all reported:**
   - "standing fails at high κ" was a tuning artifact;
   - the first hard-gate version was a hidden data channel;
-  - the first E10 used random error, which cannot test reason-giving.
+  - the first E10 used random error, which cannot test reason-giving;
+  - hearing protocols that failed at κ = 8 with settling recover to 0.93–0.96 when retuned.
 - **Phase 0 is exploratory.** Several choices followed exploratory runs; the corroboration v2 test was fixed in advance.
 
 ## 6. What the results support, and how strongly
@@ -180,7 +188,8 @@ When instrument errors are systematic, exchanging raw results converges on the e
 | Hearings (and count-once uptake) beat pooling, reputation and institutions | strong, both environments, tuned rivals | high (in the model) |
 | A closure norm requiring consultation is necessary when evidence is distributed | strong, every uptake rule, every graph | high (in the model) |
 | Consultation should be inclusive rather than reliability-gated | consistent but modest (0–5 points) | moderate |
-| Assertion norms dissolve cascades | strong, every uptake rule | high (in the model) |
+| Assertion norms dissolve cascades | strong, every uptake rule, shared and distributed evidence | high (in the model) |
+| Asserting only once committed beats asserting once confident | not supported (equal) | low |
 | Plan sharing supplies what the closure norm needs | one design, clear effect | moderate |
 | Checking teammates beats calibrated individual uptake | not supported; two tests failed | low; withdrawn |
 | These transfer to real agents | untested | open; Phase 1 |

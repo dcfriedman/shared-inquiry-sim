@@ -418,3 +418,36 @@ A claim blocks commitment until tested or defeated, with no change to uptake. Ad
 nearly idle under shared evidence.
 Caveat: in these shared-evidence runs the hearing protocols use untuned parameters with settling, and fail at κ 8 (0.52–0.82),
 unlike the retuned runs without settling (section 13).
+
+## 21. Assertion norms under distributed evidence (`results/s11_assert_split.csv`)
+Hidden profile; everyone commits under the settling norm; threshold tuned per cell. Members right, complete graph (random-8
+similar):
+
+| uptake, κ | estimates only | free (conclusions) | confidence-gated | commitment-gated |
+|---|---|---|---|---|
+| pooled, κ 2 | 0.62 | 0.00 | 0.66 | 0.63 |
+| pooled, κ 8 | 0.61 | 0.00 | 0.61 | 0.63 |
+| count-once, κ 8 | 0.60 | 0.50 | 0.61 | 0.64 |
+| hearings, κ 8 | 0.59 | 0.49 | 0.60 | 0.60 |
+| hearings + MR, κ 8 | 0.55 | 0.47 | 0.56 | 0.54 |
+
+**What it shows.**
+- **The prediction fails.** Commitment-gated assertion does not beat confidence-gated assertion even when evidence is
+  distributed (differences within ±0.04). Any entitlement gate on asserting conclusions works.
+- **Free assertion is the failure.** It is catastrophic for pooled uptake (0.00) and costs every other uptake rule 3–15 points.
+- **With a gated assertion norm and the settling norm, plain pooled uptake does as well as any uptake rule** (0.61–0.69
+  members). Once assertion and closure are governed, the uptake rule hardly matters.
+
+## 22. Hearing protocols retuned with the settling norm on (`results/s11_retune_settle.csv`)
+Shared evidence, claims as conclusions; hearing count, verified bonus and threshold tuned jointly. Team correct (members),
+complete graph:
+
+| | κ 2 | κ 8 |
+|---|---|---|
+| pooled | 0.66 (0.64) | 0.38 (0.37) |
+| count-once | 1.00 (0.79) | 1.00 (0.82) |
+| hearings | 0.99 (0.82) | 0.94 (0.72) |
+| hearings + MR | 0.99 (0.72) | 0.93 (0.64) |
+
+**What it shows.** Stage 10's failure of the hearing protocols at κ 8 with settling (0.52–0.82) was mostly a tuning artifact.
+Retuned, they reach 0.93–0.96, still a few points behind count-once uptake.
