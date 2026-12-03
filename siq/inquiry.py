@@ -42,6 +42,8 @@ class IParams(bs.Params):
                                     # "current": only partners' current claims count (belief = data + current claims);
                                     # "decay": claims accumulate but decay by delta each round (DECIDED 2 Dec 2026)
     delta: float = 0.8              # decay per round under claim_mode="decay"
+    claim_entry: str = "contacts"   # "contacts": a claim adds pseudo-contacts only; "pings": it adds pseudo-pings at the
+                                    #   Prize rate (contacts and misses), a weaker reading of what a claim says
     heard_replaces: bool = True     # DECIDED 2 Dec 2026 (default on)    # hearing levels: once an agent has checked a partner's claim itself, its own
                                     #   evidence replaces the claim (the claim stops counting); applies to agreeing
                                     #   claims too, so scrutiny covers every partner owed it
@@ -167,6 +169,7 @@ def run(A, p: IParams, R=1000, seed=0):
     recv_a = np.zeros((R, N, S)); recv_b = np.zeros((R, N, S))   # counts obtained by asking a partner (split evidence)
     alpha_d, beta_d = alpha.copy(), beta.copy()             # evidence from data only (no pseudo-contacts)
     pseudo_acc = np.zeros((R, N, S))                        # accumulated, decaying pseudo-contacts from claims
+    pseudo_acc_b = np.zeros((R, N, S))                      # ... and pseudo-misses (claim_entry="pings")
     water_rate = np.full(N, p.theta0)
     if p.noisy:
         water_rate[rng.choice(N, p.noisy, replace=False)] = p.noisy_water
@@ -548,9 +551,25 @@ def run(A, p: IParams, R=1000, seed=0):
             alpha = alpha_d + pseudo
             beta = beta_d.copy()
         elif p.claim_mode == "decay":
-            pseudo_acc = p.delta * pseudo_acc + pseudo
+            if p.claim_entry == "estimate":
+                # a claim conveys the claimer's own estimate of its lead's rate (m), as pseudo-pings at that rate
+                mj = np.take_along_axis(alpha / (alpha + beta), lead[..., None], 2)[..., 0]       # (R, j)
+                pa = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * (conf * mj)[..., None])
+                pb = p.kappa * np.einsum("rij,rjs->ris", w, onehot_l * (conf * (1 - mj))[..., None])
+                if p.do == "sophisticated":
+                    # counted once per sector: at the highest estimate among the neighbours claiming it
+                    est = (w[..., None] * (onehot_l * mj[..., None])[:, None]).max(axis=2)        # (R, i, S)
+                    pa = pseudo * est
+                    pb = pseudo - pa
+                pseudo_acc = p.delta * pseudo_acc + pa
+                pseudo_acc_b = p.delta * pseudo_acc_b + pb
+            elif p.claim_entry == "pings":
+                pseudo_acc = p.delta * pseudo_acc + pseudo * p.theta_star
+                pseudo_acc_b = p.delta * pseudo_acc_b + pseudo * (1 - p.theta_star)
+            else:
+                pseudo_acc = p.delta * pseudo_acc + pseudo
             alpha = alpha_d + pseudo_acc
-            beta = beta_d.copy()
+            beta = beta_d + pseudo_acc_b
         else:
             alpha += pseudo
 

@@ -85,3 +85,24 @@ because they pool more corrected evidence. An accurate flag comes close to the o
 "Redeeming Scientific Deliberation": premature convergence on error depends on what is exchanged, and exchanging contextualizing
 reasons lets more communication help rather than hurt. Caveat: the flag is information the receivers otherwise lack, so this
 shows that reason-exchange carries that information, not that reasons help beyond the information they carry.
+
+## 6. How a claim enters belief (`scripts/claim_entry*.py`)
+Default: a claim adds pseudo-contacts only (κ·conf), i.e. it is read as strong evidence that the claimed sector is the Prize.
+Two weaker readings:
+- **pings**: a claim adds pseudo-pings at the Prize rate (contacts and misses). This produces **no cascade problem at any κ
+  (2–64)**: pooled is 0.99–1.00 on every graph. A claim can then pull a Decoy's estimate up to the Prize rate but never above it.
+- **estimate**: a claim conveys the claimer's own estimate of its lead's rate. No cascades at κ ≤ 16; at κ = 64 pooled falls to
+  0.78 on the complete graph (lock-in 0.14). In that regime (medium, tuned stage 5 parameters, team correct (lock-in)):
+
+| | random-8 | complete |
+|---|---|---|
+| pooled | 0.84 (0.07) | 0.78 (0.14) |
+| standing | 0.99 (0.00) | 0.94 (0.00) |
+| standing + MR (SI) | 0.99 (0.00) | 0.98 (0.00) |
+| sophisticated updater | 0.98 (0.00) | 0.98 (0.00) |
+
+**What it shows.** The ordering replicates whenever there is a cascade problem to solve, and SI now ties the idealized
+updater. But the size of the bottleneck regime depends on reading claims as overclaiming: cascades need claims that make a
+sector look better than the claimer's own evidence warrants. So the paper's claim must be conditional: *where* testimony
+carries conclusions that outrun their grounds (as Zollman-style models assume and as the cascade literature suggests),
+standing and SI defuse it.
