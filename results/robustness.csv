@@ -1,0 +1,129 @@
+level,variant,protocol,graph,team
+medium,decided model,pooled,random8,0.834
+medium,decided model,pooled,complete,0.704
+medium,decided model,standing,random8,0.998
+medium,decided model,standing,complete,1.0
+medium,decided model,standing+MR,random8,0.986
+medium,decided model,standing+MR,complete,0.982
+medium,decided model,idealized updater,random8,1.0
+medium,decided model,idealized updater,complete,1.0
+medium,no decay (claims accumulate forever),pooled,random8,0.842
+medium,no decay (claims accumulate forever),pooled,complete,0.672
+medium,no decay (claims accumulate forever),standing,random8,0.888
+medium,no decay (claims accumulate forever),standing,complete,0.65
+medium,no decay (claims accumulate forever),standing+MR,random8,0.978
+medium,no decay (claims accumulate forever),standing+MR,complete,0.92
+medium,no decay (claims accumulate forever),idealized updater,random8,1.0
+medium,no decay (claims accumulate forever),idealized updater,complete,0.994
+medium,current claims only,pooled,random8,0.99
+medium,current claims only,pooled,complete,0.96
+medium,current claims only,standing,random8,0.998
+medium,current claims only,standing,complete,1.0
+medium,current claims only,standing+MR,random8,0.982
+medium,current claims only,standing+MR,complete,0.976
+medium,current claims only,idealized updater,random8,0.952
+medium,current claims only,idealized updater,complete,0.97
+medium,heard claims keep counting,pooled,random8,0.834
+medium,heard claims keep counting,pooled,complete,0.704
+medium,heard claims keep counting,standing,random8,0.938
+medium,heard claims keep counting,standing,complete,0.7
+medium,heard claims keep counting,standing+MR,random8,0.884
+medium,heard claims keep counting,standing+MR,complete,0.71
+medium,heard claims keep counting,idealized updater,random8,1.0
+medium,heard claims keep counting,idealized updater,complete,1.0
+medium,no verified bonus (omega 0),pooled,random8,0.834
+medium,no verified bonus (omega 0),pooled,complete,0.704
+medium,no verified bonus (omega 0),standing,random8,0.998
+medium,no verified bonus (omega 0),standing,complete,1.0
+medium,no verified bonus (omega 0),standing+MR,random8,0.986
+medium,no verified bonus (omega 0),standing+MR,complete,0.982
+medium,no verified bonus (omega 0),idealized updater,random8,1.0
+medium,no verified bonus (omega 0),idealized updater,complete,1.0
+medium,full verified bonus (omega 1),pooled,random8,0.834
+medium,full verified bonus (omega 1),pooled,complete,0.704
+medium,full verified bonus (omega 1),standing,random8,0.998
+medium,full verified bonus (omega 1),standing,complete,0.998
+medium,full verified bonus (omega 1),standing+MR,random8,0.988
+medium,full verified bonus (omega 1),standing+MR,complete,0.976
+medium,full verified bonus (omega 1),idealized updater,random8,1.0
+medium,full verified bonus (omega 1),idealized updater,complete,1.0
+medium,hearings take priority every round,pooled,random8,0.834
+medium,hearings take priority every round,pooled,complete,0.704
+medium,hearings take priority every round,standing,random8,1.0
+medium,hearings take priority every round,standing,complete,0.998
+medium,hearings take priority every round,standing+MR,random8,0.982
+medium,hearings take priority every round,standing+MR,complete,0.97
+medium,hearings take priority every round,idealized updater,random8,1.0
+medium,hearings take priority every round,idealized updater,complete,1.0
+medium,defeat judged on full beliefs,pooled,random8,0.834
+medium,defeat judged on full beliefs,pooled,complete,0.704
+medium,defeat judged on full beliefs,standing,random8,1.0
+medium,defeat judged on full beliefs,standing,complete,0.998
+medium,defeat judged on full beliefs,standing+MR,random8,0.996
+medium,defeat judged on full beliefs,standing+MR,complete,0.994
+medium,defeat judged on full beliefs,idealized updater,random8,1.0
+medium,defeat judged on full beliefs,idealized updater,complete,1.0
+hard,decided model,pooled,random8,0.856
+hard,decided model,pooled,complete,0.692
+hard,decided model,standing,random8,0.986
+hard,decided model,standing,complete,0.98
+hard,decided model,standing+MR,random8,0.956
+hard,decided model,standing+MR,complete,0.956
+hard,decided model,idealized updater,random8,0.994
+hard,decided model,idealized updater,complete,0.994
+hard,no decay (claims accumulate forever),pooled,random8,0.938
+hard,no decay (claims accumulate forever),pooled,complete,0.83
+hard,no decay (claims accumulate forever),standing,random8,0.804
+hard,no decay (claims accumulate forever),standing,complete,0.548
+hard,no decay (claims accumulate forever),standing+MR,random8,0.936
+hard,no decay (claims accumulate forever),standing+MR,complete,0.902
+hard,no decay (claims accumulate forever),idealized updater,random8,0.948
+hard,no decay (claims accumulate forever),idealized updater,complete,0.91
+hard,current claims only,pooled,random8,0.996
+hard,current claims only,pooled,complete,0.978
+hard,current claims only,standing,random8,0.966
+hard,current claims only,standing,complete,0.978
+hard,current claims only,standing+MR,random8,0.948
+hard,current claims only,standing+MR,complete,0.972
+hard,current claims only,idealized updater,random8,0.878
+hard,current claims only,idealized updater,complete,0.916
+hard,heard claims keep counting,pooled,random8,0.856
+hard,heard claims keep counting,pooled,complete,0.692
+hard,heard claims keep counting,standing,random8,0.874
+hard,heard claims keep counting,standing,complete,0.664
+hard,heard claims keep counting,standing+MR,random8,0.866
+hard,heard claims keep counting,standing+MR,complete,0.67
+hard,heard claims keep counting,idealized updater,random8,0.994
+hard,heard claims keep counting,idealized updater,complete,0.994
+hard,no verified bonus (omega 0),pooled,random8,0.856
+hard,no verified bonus (omega 0),pooled,complete,0.692
+hard,no verified bonus (omega 0),standing,random8,0.986
+hard,no verified bonus (omega 0),standing,complete,0.98
+hard,no verified bonus (omega 0),standing+MR,random8,0.96
+hard,no verified bonus (omega 0),standing+MR,complete,0.956
+hard,no verified bonus (omega 0),idealized updater,random8,0.994
+hard,no verified bonus (omega 0),idealized updater,complete,0.994
+hard,full verified bonus (omega 1),pooled,random8,0.856
+hard,full verified bonus (omega 1),pooled,complete,0.692
+hard,full verified bonus (omega 1),standing,random8,0.964
+hard,full verified bonus (omega 1),standing,complete,0.974
+hard,full verified bonus (omega 1),standing+MR,random8,0.944
+hard,full verified bonus (omega 1),standing+MR,complete,0.92
+hard,full verified bonus (omega 1),idealized updater,random8,0.994
+hard,full verified bonus (omega 1),idealized updater,complete,0.994
+hard,hearings take priority every round,pooled,random8,0.856
+hard,hearings take priority every round,pooled,complete,0.692
+hard,hearings take priority every round,standing,random8,0.96
+hard,hearings take priority every round,standing,complete,0.956
+hard,hearings take priority every round,standing+MR,random8,0.96
+hard,hearings take priority every round,standing+MR,complete,0.92
+hard,hearings take priority every round,idealized updater,random8,0.994
+hard,hearings take priority every round,idealized updater,complete,0.994
+hard,defeat judged on full beliefs,pooled,random8,0.856
+hard,defeat judged on full beliefs,pooled,complete,0.692
+hard,defeat judged on full beliefs,standing,random8,0.976
+hard,defeat judged on full beliefs,standing,complete,0.98
+hard,defeat judged on full beliefs,standing+MR,random8,0.952
+hard,defeat judged on full beliefs,standing+MR,complete,0.938
+hard,defeat judged on full beliefs,idealized updater,random8,0.994
+hard,defeat judged on full beliefs,idealized updater,complete,0.994

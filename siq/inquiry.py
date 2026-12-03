@@ -81,6 +81,8 @@ class IParams(bs.Params):
     rewire_k: int = 8
     stubborn: int = 0           # this many agents always claim the same Decoy at high confidence, whatever they find
                                 #   (biased or captured teammates); they are left out of the team answer
+    complementary: bool = False # E11: each agent's instrument is blurred on a different third of the sectors
+                                #   (rate -> 0.5 * rate + 0.5 * 0.3), sharp on the rest
     debug: bool = False
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
@@ -119,6 +121,9 @@ def sweep_agents(target, kind, p: IParams, n_eff, water_rate, rng):
     """Like bs.sweep but with per-agent Water rates and per-agent ping counts n_eff (R, N)."""
     k = np.take_along_axis(kind, target, axis=1)
     rate = np.where(k == 2, p.theta_star, np.where(k == 1, p.theta_star - p.eps, water_rate[None, :]))
+    if p.complementary:
+        blur = (target // 3) == ((np.arange(target.shape[1])[None, :] + 1) % 3)
+        rate = np.where(blur, 0.5 * rate + 0.15, rate)
     if p.mimic:
         m = p.theta_star - p.eps
         burst = rng.beta(m * p.mimic_conc, (1 - m) * p.mimic_conc, size=target.shape)

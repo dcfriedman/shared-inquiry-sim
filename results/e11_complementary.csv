@@ -1,0 +1,49 @@
+regime,complementary,protocol,graph,team
+data,False,pooled,random8,0.998
+data,False,pooled,complete,0.946
+data,False,reputation,random8,0.998
+data,False,reputation,complete,0.946
+data,False,earned,random8,0.998
+data,False,earned,complete,0.936
+data,False,standing,random8,0.988
+data,False,standing,complete,0.95
+data,False,standing+MR,random8,1.0
+data,False,standing+MR,complete,1.0
+data,False,idealized updater,random8,0.998
+data,False,idealized updater,complete,0.946
+data,True,pooled,random8,0.992
+data,True,pooled,complete,0.89
+data,True,reputation,random8,0.992
+data,True,reputation,complete,0.89
+data,True,earned,random8,0.998
+data,True,earned,complete,0.912
+data,True,standing,random8,0.99
+data,True,standing,complete,0.92
+data,True,standing+MR,random8,0.998
+data,True,standing+MR,complete,1.0
+data,True,idealized updater,random8,0.992
+data,True,idealized updater,complete,0.89
+claims,False,pooled,random8,0.838
+claims,False,pooled,complete,0.712
+claims,False,reputation,random8,0.82
+claims,False,reputation,complete,0.706
+claims,False,earned,random8,0.914
+claims,False,earned,complete,0.75
+claims,False,standing,random8,0.998
+claims,False,standing,complete,0.998
+claims,False,standing+MR,random8,0.984
+claims,False,standing+MR,complete,0.976
+claims,False,idealized updater,random8,1.0
+claims,False,idealized updater,complete,1.0
+claims,True,pooled,random8,0.73
+claims,True,pooled,complete,0.624
+claims,True,reputation,random8,0.694
+claims,True,reputation,complete,0.634
+claims,True,earned,random8,0.884
+claims,True,earned,complete,0.632
+claims,True,standing,random8,0.994
+claims,True,standing,complete,0.988
+claims,True,standing+MR,random8,0.97
+claims,True,standing+MR,complete,0.96
+claims,True,idealized updater,random8,0.994
+claims,True,idealized updater,complete,1.0

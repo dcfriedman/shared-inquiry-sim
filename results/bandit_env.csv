@@ -1,0 +1,37 @@
+eps,n,protocol,graph,team,params,iso_vote
+0.05,10,pooled,cycle,0.9983333333333333,{},0.769
+0.05,10,pooled,random8,0.8816666666666667,{},0.769
+0.05,10,pooled,complete,0.7733333333333333,{},0.769
+0.05,10,standing,cycle,0.9883333333333333,"{'h': 4, 'omega': 0.0}",0.769
+0.05,10,standing,random8,0.995,"{'h': 4, 'omega': 0.0}",0.769
+0.05,10,standing,complete,0.985,"{'h': 4, 'omega': 0.0}",0.769
+0.05,10,sophisticated,cycle,0.9716666666666667,{'soph_k': 0.25},0.769
+0.05,10,sophisticated,random8,0.9983333333333333,{'soph_k': 0.25},0.769
+0.05,10,sophisticated,complete,0.9983333333333333,{'soph_k': 0.25},0.769
+0.05,10,data,cycle,1.0,{},0.769
+0.05,10,data,random8,0.9883333333333333,{},0.769
+0.05,10,data,complete,0.92,{},0.769
+0.02,10,pooled,cycle,0.9516666666666667,{},0.653
+0.02,10,pooled,random8,0.6283333333333333,{},0.653
+0.02,10,pooled,complete,0.5716666666666667,{},0.653
+0.02,10,standing,cycle,0.84,"{'h': 4, 'omega': 1.0}",0.653
+0.02,10,standing,random8,0.82,"{'h': 4, 'omega': 1.0}",0.653
+0.02,10,standing,complete,0.835,"{'h': 4, 'omega': 1.0}",0.653
+0.02,10,sophisticated,cycle,0.9533333333333334,{'soph_k': 1},0.653
+0.02,10,sophisticated,random8,0.9933333333333333,{'soph_k': 1},0.653
+0.02,10,sophisticated,complete,0.9816666666666667,{'soph_k': 1},0.653
+0.02,10,data,cycle,0.9833333333333333,{},0.653
+0.02,10,data,random8,0.8983333333333333,{},0.653
+0.02,10,data,complete,0.7133333333333334,{},0.653
+0.05,2,pooled,cycle,0.9466666666666667,{},0.718
+0.05,2,pooled,random8,0.705,{},0.718
+0.05,2,pooled,complete,0.7133333333333334,{},0.718
+0.05,2,standing,cycle,0.8666666666666667,"{'h': 4, 'omega': 0.5}",0.718
+0.05,2,standing,random8,0.8333333333333334,"{'h': 4, 'omega': 0.5}",0.718
+0.05,2,standing,complete,0.86,"{'h': 4, 'omega': 0.5}",0.718
+0.05,2,sophisticated,cycle,0.905,{'soph_k': 0.25},0.718
+0.05,2,sophisticated,random8,0.98,{'soph_k': 0.25},0.718
+0.05,2,sophisticated,complete,0.9883333333333333,{'soph_k': 0.25},0.718
+0.05,2,data,cycle,0.9883333333333333,{},0.718
+0.05,2,data,random8,0.94,{},0.718
+0.05,2,data,complete,0.8,{},0.718

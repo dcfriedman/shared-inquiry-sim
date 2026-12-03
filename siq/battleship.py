@@ -35,6 +35,11 @@ class Params:
     kappa: float = 1.0         # pseudo-contacts added per unit of claim confidence
     b: int = 2                 # bounded attention: neighbours whose data an agent can take in per round
     conf_cuts: tuple = (0.7, 0.9)   # P(lead beats runner-up) cut-offs for low / medium / high confidence
+    # E10: currency of exchange. A share of sweeps are degraded (contacts inflated); the sweeper privately sees a noisy flag.
+    degrade_p: float = 0.0      # chance a sweep is degraded
+    degrade_boost: float = 0.3  # a degraded sweep's contact rate is raised by this (capped at 0.9)
+    flag_acc: float = 0.8       # chance the sweeper's flag is right
+    currency: str = ""          # "" (use regime) | "claims" | "data" | "data_flag" | "data_oracle"
 
 
 def draw_layout(R, rng):
@@ -177,9 +182,31 @@ def run(A, p: Params, R=1000, seed=0, record=False):
         lead_hist[t] = lead
         pconf = confidence(alpha, beta, lead)
         found |= ((lead == prize[:, None]) & (pconf >= 0.5)).any(axis=1)
-        c = sweep(lead, kind, p, rng)                       # (R, N)
+        if p.degrade_p > 0:
+            k_ = np.take_along_axis(kind, lead, axis=1)
+            base_rate = np.where(k_ == 2, p.theta_star, np.where(k_ == 1, p.theta_star - p.eps, p.theta0))
+            deg = rng.random((R, N)) < p.degrade_p
+            c = rng.binomial(p.n, np.where(deg, np.minimum(0.9, base_rate + p.degrade_boost), base_rate))
+            flag = np.where(rng.random((R, N)) < p.flag_acc, deg, ~deg)
+        else:
+            c = sweep(lead, kind, p, rng)                       # (R, N)
         regret += (p.theta_star - np.take_along_axis(rates, lead, axis=1)).sum(axis=1)
-        if p.regime == "data":
+        if p.currency:
+            # own data always minus own flagged sweeps; neighbours' data or claims according to the currency
+            own_keep = ~flag
+            if p.currency == "claims":
+                data_update(alpha, beta, eye[None] * own_keep[:, None, :], lead, c, p.n)
+                claim_update(alpha, np.broadcast_to(off, (R, N, N)), lead, coarse(pconf, p.conf_cuts), p.kappa)
+            else:
+                if p.currency == "data":
+                    keep_nb = np.ones((R, N), bool)
+                elif p.currency == "data_flag":
+                    keep_nb = ~flag                                   # the flag travels with the data
+                else:                                                 # data_oracle: true degradation status is public
+                    keep_nb = ~deg
+                W = (off * keep_nb[:, None, :]) + eye[None] * own_keep[:, None, :]
+                data_update(alpha, beta, W, lead, c, p.n)
+        elif p.regime == "data":
             share_update(alpha, beta, A, lead, c, p.n)
         elif p.regime == "claims":
             # own data only; every neighbour's claim (lead, coarse confidence) as pseudo-contacts
