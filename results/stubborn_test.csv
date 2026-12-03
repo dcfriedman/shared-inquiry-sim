@@ -1,0 +1,97 @@
+level,stubborn,protocol,graph,team
+medium,0,pooled,random8,0.8583333333333333
+medium,0,pooled,complete,0.72
+medium,0,reputation,random8,0.7983333333333333
+medium,0,reputation,complete,0.74
+medium,0,standing,random8,1.0
+medium,0,standing,complete,0.9966666666666667
+medium,0,standing+MR,random8,0.985
+medium,0,standing+MR,complete,0.9916666666666667
+medium,0,idealized updater,random8,1.0
+medium,0,idealized updater,complete,1.0
+medium,0,realistic updater,random8,0.9983333333333333
+medium,0,realistic updater,complete,0.9933333333333333
+medium,1,pooled,random8,0.7633333333333333
+medium,1,pooled,complete,0.5716666666666667
+medium,1,reputation,random8,0.7816666666666666
+medium,1,reputation,complete,0.5933333333333334
+medium,1,standing,random8,1.0
+medium,1,standing,complete,1.0
+medium,1,standing+MR,random8,0.9766666666666667
+medium,1,standing+MR,complete,0.97
+medium,1,idealized updater,random8,1.0
+medium,1,idealized updater,complete,0.995
+medium,1,realistic updater,random8,0.9983333333333333
+medium,1,realistic updater,complete,0.9833333333333333
+medium,2,pooled,random8,0.8
+medium,2,pooled,complete,0.6316666666666667
+medium,2,reputation,random8,0.795
+medium,2,reputation,complete,0.6366666666666667
+medium,2,standing,random8,0.9983333333333333
+medium,2,standing,complete,0.9966666666666667
+medium,2,standing+MR,random8,0.975
+medium,2,standing+MR,complete,0.9533333333333334
+medium,2,idealized updater,random8,0.9983333333333333
+medium,2,idealized updater,complete,0.995
+medium,2,realistic updater,random8,0.9983333333333333
+medium,2,realistic updater,complete,0.98
+medium,3,pooled,random8,0.8233333333333334
+medium,3,pooled,complete,0.6233333333333333
+medium,3,reputation,random8,0.8066666666666666
+medium,3,reputation,complete,0.605
+medium,3,standing,random8,0.9933333333333333
+medium,3,standing,complete,0.9966666666666667
+medium,3,standing+MR,random8,0.965
+medium,3,standing+MR,complete,0.9516666666666667
+medium,3,idealized updater,random8,1.0
+medium,3,idealized updater,complete,0.9983333333333333
+medium,3,realistic updater,random8,0.9883333333333333
+medium,3,realistic updater,complete,0.9883333333333333
+hard,0,pooled,random8,0.86
+hard,0,pooled,complete,0.755
+hard,0,reputation,random8,0.8216666666666667
+hard,0,reputation,complete,0.6966666666666667
+hard,0,standing,random8,0.9866666666666667
+hard,0,standing,complete,0.9733333333333334
+hard,0,standing+MR,random8,0.9466666666666667
+hard,0,standing+MR,complete,0.9433333333333334
+hard,0,idealized updater,random8,0.995
+hard,0,idealized updater,complete,0.995
+hard,0,realistic updater,random8,0.9916666666666667
+hard,0,realistic updater,complete,0.9833333333333333
+hard,1,pooled,random8,0.7066666666666667
+hard,1,pooled,complete,0.6033333333333334
+hard,1,reputation,random8,0.8016666666666666
+hard,1,reputation,complete,0.64
+hard,1,standing,random8,0.9733333333333334
+hard,1,standing,complete,0.9466666666666667
+hard,1,standing+MR,random8,0.9233333333333333
+hard,1,standing+MR,complete,0.925
+hard,1,idealized updater,random8,0.9916666666666667
+hard,1,idealized updater,complete,0.9816666666666667
+hard,1,realistic updater,random8,0.9816666666666667
+hard,1,realistic updater,complete,0.9816666666666667
+hard,2,pooled,random8,0.7583333333333333
+hard,2,pooled,complete,0.6266666666666667
+hard,2,reputation,random8,0.7866666666666666
+hard,2,reputation,complete,0.635
+hard,2,standing,random8,0.975
+hard,2,standing,complete,0.9633333333333334
+hard,2,standing+MR,random8,0.8983333333333333
+hard,2,standing+MR,complete,0.8666666666666667
+hard,2,idealized updater,random8,0.9766666666666667
+hard,2,idealized updater,complete,0.9733333333333334
+hard,2,realistic updater,random8,0.9733333333333334
+hard,2,realistic updater,complete,0.9683333333333334
+hard,3,pooled,random8,0.715
+hard,3,pooled,complete,0.64
+hard,3,reputation,random8,0.72
+hard,3,reputation,complete,0.6583333333333333
+hard,3,standing,random8,0.9283333333333333
+hard,3,standing,complete,0.935
+hard,3,standing+MR,random8,0.8783333333333333
+hard,3,standing+MR,complete,0.8616666666666667
+hard,3,idealized updater,random8,0.9516666666666667
+hard,3,idealized updater,complete,0.96
+hard,3,realistic updater,random8,0.9533333333333334
+hard,3,realistic updater,complete,0.9483333333333334

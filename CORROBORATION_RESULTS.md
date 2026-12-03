@@ -37,3 +37,19 @@ The paper's claim should be pitched accordingly: shared inquiry is a norm finite
 sophisticated testimony-handling reaches, without its informational demands, and it beats the social alternatives; the model
 does not show it beats the best individualist strategy. Settings where the team cannot aggregate at the end (each member
 must act on their own belief), or goods the model does not score, are where a further advantage would have to be found.
+
+# Stubborn-teammate test
+One to three agents always claim the same Decoy at high confidence, whatever they find; team answer over honest agents only.
+Tuned stage 5 parameters, fresh seeds. Data: `results/stubborn_test.csv`. Complete graph, team answer correct:
+
+| stubborn agents | pooled | reputation | standing | shared inquiry | idealized updater | realistic updater |
+|---|---|---|---|---|---|---|
+| 0, medium | 0.72 | 0.74 | 1.00 | 0.99 | 1.00 | 0.99 |
+| 3, medium | 0.62 | 0.60 | 1.00 | 0.95 | 1.00 | 0.99 |
+| 0, hard | 0.76 | 0.70 | 0.97 | 0.94 | 0.99 | 0.98 |
+| 3, hard | 0.64 | 0.66 | 0.94 | 0.86 | 0.96 | 0.95 |
+
+Standing and both updaters shrug off stubborn teammates; pooling and reputation weighting do not (reputation can't help,
+because a partner's record measures agreement with one's own lead, which the stubborn chorus inflates). Shared inquiry loses
+some ground at the hard level (0.86), plausibly because shared verdicts let a captured partner's "hearing" stand in for one's
+own. The updater survives because, tuned, it uses claims lightly.

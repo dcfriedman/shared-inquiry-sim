@@ -79,6 +79,8 @@ class IParams(bs.Params):
     rewire_every: int = 0       # if > 0, the actual network is redrawn (same mean degree) every this many rounds;
                                 #   the updater's map stays the initial network
     rewire_k: int = 8
+    stubborn: int = 0           # this many agents always claim the same Decoy at high confidence, whatever they find
+                                #   (biased or captured teammates); they are left out of the team answer
     debug: bool = False
     noisy: int = 0              # mixed reliability: this many agents have noisier instruments
     noisy_water: float = 0.30   # their Water contact rate (honest but false leads more often)
@@ -182,6 +184,10 @@ def run(A, p: IParams, R=1000, seed=0):
     stats = dict(hearing_sweeps=0.0, early_defeats=0.0, defeats=0.0, moved=0.0, distinct_sectors=0.0)
     rows = np.arange(R)
 
+    stub = np.zeros(N, bool)
+    if p.stubborn:
+        stub[rng.choice(N, p.stubborn, replace=False)] = True
+    stub_target = np.argmax(kind == 1, axis=1)                    # the Decoy the stubborn agents push
     settled = np.zeros((R, N), bool)
     answer = np.zeros((R, N), dtype=int)
     budget = np.zeros(R)                                     # sweeps actually made (agent-rounds) plus asks
@@ -197,6 +203,9 @@ def run(A, p: IParams, R=1000, seed=0):
         pconf = bs.confidence(alpha, beta, lead)
         pconf = np.where(settled, 1.0, pconf)
         conf = bs.coarse(pconf, p.conf_cuts)
+        if p.stubborn:
+            lead[:, stub] = stub_target[:, None]
+            conf[:, stub] = 1.0
         found |= ((lead == prize[:, None]) & (pconf >= 0.5)).any(axis=1)
 
         # a changed claim, or a claim made with higher confidence than when it was defeated, is live again
@@ -558,6 +567,10 @@ def run(A, p: IParams, R=1000, seed=0):
     out["settled_share"] = settled.mean(axis=1)
     out["settle_round"] = settle_round.mean(axis=1)
     out["any_correct"] = (final_lead == prize[:, None]).any(axis=1)
+    honest = final_lead[:, ~stub]
+    cnt = np.stack([(honest == s_).sum(axis=1) for s_ in range(S)], axis=1)
+    out["team_honest"] = np.argmax(cnt + rng.random(cnt.shape) * 1e-6, axis=1) == prize
+    out["share_honest"] = (honest == prize[:, None]).mean(axis=1)
     if p.debug:
         out["dbg"] = dict(alpha=alpha, beta=beta, kind=kind, prize=prize, readable=readable, own=own_a + own_b,
                           recv=recv_a + recv_b, final=final_lead)
