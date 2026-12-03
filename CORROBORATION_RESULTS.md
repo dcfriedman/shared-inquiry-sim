@@ -53,3 +53,32 @@ Standing and both updaters shrug off stubborn teammates; pooling and reputation 
 because a partner's record measures agreement with one's own lead, which the stubborn chorus inflates). Shared inquiry loses
 some ground at the hard level (0.86), plausibly because shared verdicts let a captured partner's "hearing" stand in for one's
 own. The updater survives because, tuned, it uses claims lightly.
+
+# Version 2 (preregistered in CORROBORATION_V2_PREREG.md before running): the prediction fails again
+Bursty mimic Decoys, thin evidence, **member accuracy** (share of agents whose own final lead is the Prize), every protocol
+retuned on member accuracy. Averages over random-8 and the complete graph:
+
+| condition | isolated agent | pooled | standing | shared inquiry | idealized updater | realistic updater |
+|---|---|---|---|---|---|---|
+| 20 rounds, 1 ping | 0.31 | 0.34 | 0.37 | 0.34 | **0.46** | 0.40 |
+| 20 rounds, 2 pings | 0.42 | 0.41 | 0.47 | 0.45 | **0.53** | 0.51 |
+| 60 rounds, 1 ping | 0.45 | 0.40 | 0.54 | 0.51 | **0.65** | 0.60 |
+| 20 rounds, 1 ping, 30 agents | 0.30 | 0.37 | 0.39 | 0.34 | **0.45** | 0.43 |
+
+**Verdict under the fixed rule: fails.** The better of standing and shared inquiry trails the idealized updater by 6–12 points
+in all four conditions, and trails the realistic updater by 3–6. Per the stopping rule there is no version 3.
+
+**What it shows.** Removing the final vote does not help standing; it hurts it. On team accuracy (secondary), standing teams
+do much better than their members (e.g. 0.82 team vs 0.53 members, 60 rounds), because hearings leave members on diverse leads
+that a vote corrects. When each member must act on its own belief, discounting echoes while using testimony lightly beats
+checking. Under thin evidence, checking spends scarce sweeps on other agents' claims, and the corroboration it gathers is
+worth less than the sweeps it costs.
+
+**Implication.** The individualist challenge is now robust across two designs. The paper should not claim that shared inquiry
+beats the best individualist strategy. Its defensible claims are:
+- it beats the social and institutional alternatives;
+- it approaches the ideal without the network knowledge the ideal needs (map test);
+- its value lies in team-level outcomes (the team answer), not in making each member individually more accurate.
+
+The third claim fits the interpersonalist view that shared inquiry is a property of the group's inquiry, but it is also a
+concession that should be stated plainly.
