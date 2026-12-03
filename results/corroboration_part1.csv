@@ -1,0 +1,31 @@
+condition,T,n,N,protocol,graph,team,share,params,iso_vote,iso_one
+"10 rounds, 1 ping",10,1,15,pooled,random8,0.365,0.3646666666666667,{},0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,pooled,complete,0.265,0.26522222222222225,{},0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,standing,random8,0.49166666666666664,0.3184444444444444,"{'h': 1, 'omega': 1.0}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,standing,complete,0.37833333333333335,0.2833333333333333,"{'h': 1, 'omega': 1.0}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,standing+MR,random8,0.43666666666666665,0.24822222222222223,"{'h': 1, 'omega': 0.5, 'mr': True}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,standing+MR,complete,0.4066666666666667,0.2451111111111111,"{'h': 1, 'omega': 0.5, 'mr': True}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,idealized updater,random8,0.485,0.37377777777777776,"{'do': 'sophisticated', 'soph_k': 2}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,idealized updater,complete,0.45,0.3373333333333334,"{'do': 'sophisticated', 'soph_k': 2}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,realistic updater,random8,0.525,0.3413333333333334,"{'do': 'soph_net', 'soph_k': 1}",0.454,0.23968888888888887
+"10 rounds, 1 ping",10,1,15,realistic updater,complete,0.475,0.3187777777777778,"{'do': 'soph_net', 'soph_k': 1}",0.454,0.23968888888888887
+"10 rounds, 5 pings",10,5,15,pooled,random8,0.7216666666666667,0.6975555555555555,{},0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,pooled,complete,0.5633333333333334,0.5587777777777777,{},0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,standing,random8,0.7866666666666666,0.49411111111111117,"{'h': 1, 'omega': 1.0}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,standing,complete,0.705,0.4602222222222222,"{'h': 1, 'omega': 1.0}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,standing+MR,random8,0.7316666666666667,0.43744444444444447,"{'h': 1, 'omega': 1.0, 'mr': True}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,standing+MR,complete,0.66,0.4268888888888889,"{'h': 1, 'omega': 1.0, 'mr': True}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,idealized updater,random8,0.8083333333333333,0.48422222222222217,"{'do': 'sophisticated', 'soph_k': 0.25}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,idealized updater,complete,0.81,0.4843333333333334,"{'do': 'sophisticated', 'soph_k': 0.25}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,realistic updater,random8,0.8,0.4663333333333334,"{'do': 'soph_net', 'soph_k': 0.25}",0.728,0.4045333333333333
+"10 rounds, 5 pings",10,5,15,realistic updater,complete,0.7683333333333333,0.45322222222222225,"{'do': 'soph_net', 'soph_k': 0.25}",0.728,0.4045333333333333
+"20 rounds, 1 ping",20,1,15,pooled,random8,0.38,0.3801111111111111,{},0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,pooled,complete,0.26666666666666666,0.2668888888888889,{},0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,standing,random8,0.6733333333333333,0.36844444444444446,"{'h': 1, 'omega': 0.5}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,standing,complete,0.59,0.34800000000000003,"{'h': 1, 'omega': 0.5}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,standing+MR,random8,0.5783333333333334,0.33077777777777784,"{'h': 1, 'omega': 0.5, 'mr': True}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,standing+MR,complete,0.5483333333333333,0.331,"{'h': 1, 'omega': 0.5, 'mr': True}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,idealized updater,random8,0.7066666666666667,0.4455555555555556,"{'do': 'sophisticated', 'soph_k': 0.25}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,idealized updater,complete,0.655,0.4155555555555555,"{'do': 'sophisticated', 'soph_k': 0.25}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,realistic updater,random8,0.6233333333333333,0.38822222222222225,"{'do': 'soph_net', 'soph_k': 0.25}",0.5926666666666667,0.3093777777777778
+"20 rounds, 1 ping",20,1,15,realistic updater,complete,0.66,0.382,"{'do': 'soph_net', 'soph_k': 0.25}",0.5926666666666667,0.3093777777777778
