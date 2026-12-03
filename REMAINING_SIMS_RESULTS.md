@@ -60,3 +60,28 @@ oracle 0.95 (0.05); hard: claims 0.64 (0.32), raw data 0.79 (0.20), data + flag 
 but adding the reason (the flag) to the data does not remove the density penalty, and even the true status removes only part
 of it. The penalty here comes mainly from the honest Decoys, which no flag about degraded sweeps can catch. A version in
 which degradation is systematic (biased toward one Decoy) is the fairer test of "Redeeming Scientific Deliberation."
+
+## 4b. E10, fairer version: systematic instrument error (`results/e10_fair.csv`)
+The first E10 degraded sweeps at random, so the flag only filtered noise, while the density penalty came from honest Decoys.
+In this version the error is systematic: half the sweeps of one Decoy are degraded (contact rate 0.4 to 0.7), so uncorrected
+results make it look better than the Prize (0.55 vs 0.50 on average). The sweeper's flag about its instrument is right 80% or
+95% of the time. Floor agents. Correct consensus (Decoy lock-in):
+
+| | cycle | random-4 | random-8 | complete |
+|---|---|---|---|---|
+| medium: claims | 0.06 (0.46) | 0.16 (0.82) | 0.22 (0.77) | 0.27 (0.72) |
+| medium: raw data | 0.00 (0.29) | 0.02 (0.67) | 0.08 (0.86) | 0.22 (0.78) |
+| medium: raw data + flag (80%) | 0.39 (0.00) | 0.59 (0.01) | **0.81 (0.05)** | **0.79 (0.20)** |
+| medium: raw data + flag (95%) | 0.84 (0.00) | 0.95 (0.00) | 0.97 (0.01) | 0.93 (0.07) |
+| medium: true status public (oracle) | 0.72 (0.00) | 0.91 (0.00) | 0.97 (0.00) | 0.93 (0.06) |
+| hard: raw data | 0.00 (0.98) | 0.01 (0.99) | 0.03 (0.97) | 0.09 (0.91) |
+| hard: raw data + flag (80%) | 0.07 (0.05) | 0.13 (0.17) | 0.29 (0.38) | 0.47 (0.51) |
+| hard: raw data + flag (95%) | 0.50 (0.00) | 0.75 (0.00) | 0.85 (0.03) | 0.77 (0.23) |
+
+**What it shows.** When results are systematically misleading, exchanging raw results converges on the error as surely as
+exchanging conclusions does: lock-in of 72–98% on dense graphs. Transmitting the reason that bears on the result's significance
+(the instrument flag) removes most of the lock-in, and with it the density penalty reverses: denser networks do better,
+because they pool more corrected evidence. An accurate flag comes close to the oracle. This supports the currency thesis of
+"Redeeming Scientific Deliberation": premature convergence on error depends on what is exchanged, and exchanging contextualizing
+reasons lets more communication help rather than hurt. Caveat: the flag is information the receivers otherwise lack, so this
+shows that reason-exchange carries that information, not that reasons help beyond the information they carry.

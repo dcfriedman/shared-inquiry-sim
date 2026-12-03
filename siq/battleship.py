@@ -40,6 +40,8 @@ class Params:
     degrade_boost: float = 0.3  # a degraded sweep's contact rate is raised by this (capped at 0.9)
     flag_acc: float = 0.8       # chance the sweeper's flag is right
     currency: str = ""          # "" (use regime) | "claims" | "data" | "data_flag" | "data_oracle"
+    degrade_target: str = "any" # "any": any sweep may be degraded; "decoy": only sweeps of one Decoy are, so the errors are
+                                #   systematic and make that Decoy look better than the Prize
 
 
 def draw_layout(R, rng):
@@ -186,6 +188,9 @@ def run(A, p: Params, R=1000, seed=0, record=False):
             k_ = np.take_along_axis(kind, lead, axis=1)
             base_rate = np.where(k_ == 2, p.theta_star, np.where(k_ == 1, p.theta_star - p.eps, p.theta0))
             deg = rng.random((R, N)) < p.degrade_p
+            if p.degrade_target == "decoy":
+                d1 = np.argmax(kind == 1, axis=1)
+                deg &= (lead == d1[:, None])
             c = rng.binomial(p.n, np.where(deg, np.minimum(0.9, base_rate + p.degrade_boost), base_rate))
             flag = np.where(rng.random((R, N)) < p.flag_acc, deg, ~deg)
         else:
