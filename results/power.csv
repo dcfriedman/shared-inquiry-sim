@@ -1,0 +1,6 @@
+test,x1.0,x0.5,x0.25,x0.15
+D1 shared inquiry vs vote (sim +0.28),60,360,1440,>1920
+D3 automatic vs reputation-gated (sim +0.24),90,360,1440,>1920
+"D13 Harman gate vs confidence rule, hidden profile (sim +0.52)",30,90,360,960
+"D8 non-inferior to orchestrator, true diff 0",1920,,,
+"D8 non-inferior to orchestrator, true diff -0.02",>1920,,,

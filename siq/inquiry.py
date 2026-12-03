@@ -57,6 +57,8 @@ class IParams(bs.Params):
                                 #   (matched random exploration: hearing-like volume, no claims owed anything)
     share_verdicts: bool = True # MR: a neighbour's completed hearing of a sector counts rho hearing units for me
     rho: float = 0.5
+    hard_ask_cost: float = 0.0      # hard gate, shared evidence: rounds of sweeping lost per full data request (0 = free
+                                    #   apart from the 0.2-sweep budget charge)
     mr_divide_data: bool = True # MR under free data sharing: divide plausible sectors (any sweep may move)
     # ---- stage 5 rival parameters (each tuned to its best, v1.5 §5) ----
     ts_temp: float = 1.0        # Thompson sampling: draw from Beta(alpha/temp, beta/temp); temp > 1 explores more
@@ -170,6 +172,7 @@ def run(A, p: IParams, R=1000, seed=0):
     # hard gate under shared evidence: each agent's latest copy of each neighbour's own data, and when it last asked
     rep_a = np.zeros((R, N, N, S)); rep_b = np.zeros((R, N, N, S))
     asked_t = np.full((R, N, N), -1)
+    busy = np.zeros((R, N))                                  # rounds of sweeping still owed to data requests
     alpha_d, beta_d = alpha.copy(), beta.copy()             # evidence from data only (no pseudo-contacts)
     pseudo_acc = np.zeros((R, N, S))                        # accumulated, decaying pseudo-contacts from claims
     pseudo_acc_b = np.zeros((R, N, S))                      # ... and pseudo-misses (claim_entry="pings")
@@ -437,6 +440,12 @@ def run(A, p: IParams, R=1000, seed=0):
         else:
             n_eff = np.full((R, N), p.n)
         n_eff = np.where(settled, 0, n_eff)
+        if p.hard_ask_cost > 0:
+            lose = np.minimum(busy, 1.0)                                   # share of this round spent on requests
+            keep = p.n * (1 - lose)
+            kept = np.floor(keep) + (rng.random((R, N)) < (keep - np.floor(keep)))
+            n_eff = np.minimum(n_eff, kept.astype(int))
+            busy -= lose
         budget += (~settled).sum(axis=1)
         c = sweep_agents(target, kind, p, n_eff, water_rate, rng)
         tt = np.zeros((R, S)); np.put_along_axis(tt, target, 1.0, axis=1)
@@ -525,7 +534,8 @@ def run(A, p: IParams, R=1000, seed=0):
             # ask the neighbour asked least recently for its own data on every sector; the reply replaces the last one
             cand = np.where(off[None] > 0, asked_t, 10 ** 9).astype(float) + rng.random((R, N, N)) * 1e-3
             jq = np.argmin(cand, axis=2)                                                        # (R, N)
-            go_ask = ~settled
+            # ask only when the request is what stands between the agent and closure: confident, a neighbour's data stale
+            go_ask = ~settled & ready & stale.any(axis=2)
             rr3 = np.arange(R)[:, None].repeat(N, 1); ii3 = np.arange(N)[None, :].repeat(R, 0)
             new_a = own_a[rr3, jq]; new_b = own_b[rr3, jq]                                     # (R, N, S)
             da = np.where(go_ask[..., None], new_a - rep_a[rr3, ii3, jq], 0)
@@ -534,6 +544,7 @@ def run(A, p: IParams, R=1000, seed=0):
             alpha += da; alpha_d += da; beta += db; beta_d += db
             asked_t[rr3, ii3, jq] = np.where(go_ask, t, asked_t[rr3, ii3, jq])
             budget += go_ask.sum(axis=1) * 0.2
+            busy += go_ask * p.hard_ask_cost
             stats["asks"] = stats.get("asks", 0.0) + go_ask.sum() / R
 
         # claims: equal weight, or reputation-weighted

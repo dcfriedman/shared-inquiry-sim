@@ -127,3 +127,70 @@ data channel: an agent that collects every neighbour's raw counts has left the c
 currency matters), not a vindication of closure-by-protocol. H7 as stated (the hard gate wastes budget under shared evidence)
 gets only weak support. The fair comparison under claims would charge a full data dump at its real cost, which is a free
 parameter (sensitivity to be run).
+
+## 8. Hard gate: ask only when needed, and the cost of a data request (`results/hardgate_cost.csv`)
+Revised: an agent requests a neighbour's full data only when it is confident and some neighbour's data is stale (not every
+round). A request can now also cost rounds of the agent's own sweeping (0, 0.5, 1, 2, 4). Claims, medium, team correct / budget:
+
+| | threshold | Harman | hard (cost 0) | hard (cost 4) |
+|---|---|---|---|---|
+| complete: pooled | 0.68 / 0.47 | 0.70 / 0.49 | 0.74 / 0.96 | 0.69 / 0.94 |
+| complete: standing | 0.80 / 0.38 | 0.84 / 0.43 | 1.00 / 0.84 | 1.00 / 0.88 |
+| complete: updater | 0.96 / 0.89 | 0.97 / 0.92 | 0.99 / 1.00 | 1.00 / 1.00 |
+| random-8: standing | 0.94 / 0.52 | 0.98 / 0.58 | 1.00 / 0.84 | 1.00 / 0.84 |
+
+The hard gate now spends nearly the whole budget (0.84–1.00, about twice the Harman gate's), as H7 predicted, and buys a little
+accuracy with it. The cost of a request barely matters. This replaces section 7's reading: with asks made only when needed, the
+hard gate is a slow, expensive, slightly more accurate rule, not a data channel. H7 (Harman gate near the best at lower cost)
+is supported on cost, not on accuracy.
+
+## 9. Mutual Responsiveness parameter map (`results/mr_map.csv`)
+Shared inquiry with tuned h; coordination cost γ × weight of a partner's verdict ρ. Team correct (median rounds to a lasting
+right answer).
+- **Claims, complete graph** (standing alone: 1.00): accuracy stays at 0.98–1.00 for γ ≤ 0.1, falling to 0.92–0.99 at γ = 0.5.
+  Speed improves with ρ (γ = 0.1: 22 rounds at ρ = 0 to 16 at ρ ≥ 0.5) and worsens with γ (ρ = 0.5: 16 to 22).
+  So verdict sharing buys speed at a small accuracy cost, and coordination costs both.
+- **Free data, random-8:** everything at 1.00 in 3–5 rounds; MR has nothing to add at this setting.
+
+H6 at the fixed γ = 0.1: shared inquiry matches standing on accuracy and is faster. The break-even γ for accuracy (within 0.02
+of standing) is about 0.25.
+
+## 10. Where the cascade regime begins (`results/claim_map.csv`)
+Complete graph, claims, medium; protocols tuned at κ = 2 and not retuned per κ. Team correct:
+
+| κ | 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|---|---|---|
+| contacts: pooled | 0.97 | 0.87 | 0.74 | 0.53 | 0.42 | 0.36 | 0.33 | 0.30 |
+| contacts: standing | 1.00 | 1.00 | 1.00 | 0.93 | 0.54 | 0.23 | 0.18 | 0.17 |
+| contacts: shared inquiry | 0.97 | 0.98 | 0.99 | 0.98 | 0.97 | 0.90 | 0.56 | 0.29 |
+| contacts: updater | 1.00 | 0.99 | 1.00 | 1.00 | 0.99 | 0.97 | 0.84 | 0.42 |
+| estimate: pooled | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.97 | 0.92 | 0.81 |
+| estimate: standing | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.95 |
+| estimate: shared inquiry | 0.97 | 0.97 | 0.96 | 0.99 | 0.99 | 0.97 | 0.99 | 0.97 |
+| estimate: updater | 0.97 | 0.98 | 1.00 | 1.00 | 0.99 | 0.97 | 0.99 | 0.97 |
+
+**What it shows.** The cascade regime begins at κ ≈ 1 when claims overreach (contacts) and only at κ ≥ 16–32 when they convey
+estimates. Inside it, the protocols separate sharply:
+- Standing alone breaks down once echoes are strong (κ ≥ 8), falling below pooling.
+- Shared inquiry holds up to κ = 16.
+- The updater lasts longest.
+
+Caveat: no protocol was retuned per κ, which hurts the hearing levels most (h was tuned at κ = 2). Mutual Responsiveness is what
+keeps shared inquiry robust as testimony gets stronger, which is the clearest evidence yet that the two conditions are
+complementary.
+
+## 11. Power for the Phase 1 confirmatory tests (`scripts/power.py`, `results/power.csv`)
+Paired by item, item difficulty with logit sd 1.5, baseline accuracy 0.60, α = 0.01 per test (Bonferroni over five), 90% power.
+Paired episodes needed:
+
+| test | full sim effect | half | quarter | 15% |
+|---|---|---|---|---|
+| D1 shared inquiry vs vote (sim +0.28) | 60 | 360 | 1,440 | >1,920 |
+| D3 automatic vs reputation (sim +0.24) | 90 | 360 | 1,440 | >1,920 |
+| D13 Harman vs confidence, hidden profile (sim +0.52) | 30 | 90 | 360 | 960 |
+| D8 non-inferiority to orchestrator, margin 0.05, true diff 0 | 1,920 | | | |
+
+**What it shows.** Version A's 360 paired episodes per cell on Task 1 detect D1 and D3 if LLM effects are at least half the
+simulated ones. They do not detect quarter-sized effects. D8 as written (5-point margin) needs about 1,900 episodes, so either
+the margin goes to 10 points or D8 becomes secondary. HiddenBench (195 episodes per cell) powers D13 down to about a third of
+the simulated effect.
